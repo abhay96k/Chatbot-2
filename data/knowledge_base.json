@@ -1,0 +1,207 @@
+{
+  "college": {
+    "name": "Angadi Institute of Technology and Management (AITM)",
+    "city": "Belagavi, Karnataka",
+    "note": "Edit this file to match your college. Answers marked 'check the notice board' have no fixed value because dates and amounts change every year."
+  },
+  "suggestions": [
+    { "en": "What courses are offered?", "kn": "ಯಾವ ಕೋರ್ಸ್‌ಗಳು ಲಭ್ಯವಿವೆ?", "hi": "कौन से कोर्स उपलब्ध हैं?", "mr": "कोणते अभ्यासक्रम उपलब्ध आहेत?" },
+    { "en": "How to apply for admission?", "kn": "ಪ್ರವೇಶಕ್ಕೆ ಅರ್ಜಿ ಹೇಗೆ ಸಲ್ಲಿಸುವುದು?", "hi": "प्रवेश के लिए आवेदन कैसे करें?", "mr": "प्रवेशासाठी अर्ज कसा करावा?" },
+    { "en": "What are the fee details?", "kn": "ಶುಲ್ಕದ ವಿವರಗಳೇನು?", "hi": "फीस का विवरण क्या है?", "mr": "फीचा तपशील काय आहे?" },
+    { "en": "Tell me about placements", "kn": "ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಬಗ್ಗೆ ತಿಳಿಸಿ", "hi": "प्लेसमेंट के बारे में बताइए", "mr": "प्लेसमेंटबद्दल सांगा" },
+    { "en": "Is hostel available?", "kn": "ಹಾಸ್ಟೆಲ್ ಸೌಲಭ್ಯ ಇದೆಯೇ?", "hi": "क्या हॉस्टल उपलब्ध है?", "mr": "वसतिगृह उपलब्ध आहे का?" },
+    { "en": "When are the exams?", "kn": "ಪರೀಕ್ಷೆಗಳು ಯಾವಾಗ?", "hi": "परीक्षाएं कब हैं?", "mr": "परीक्षा कधी आहेत?" }
+  ],
+  "intents": [
+    {
+      "tag": "about_bot",
+      "questions": ["who are you", "what can you do", "help", "what is your name", "how can you help me", "are you a bot", "what do you know", "how to use this chatbot"],
+      "answer": "I am the college student assistant. I can answer questions about admissions, courses, fees, scholarships, exams, results, attendance, library, hostel, transport, placements, events and contact details. You can type, or tap the microphone and speak, in English, Kannada, Hindi or Marathi.",
+      "answers": {
+        "kn": "ನಾನು ಕಾಲೇಜು ವಿದ್ಯಾರ್ಥಿ ಸಹಾಯಕ. ಪ್ರವೇಶ, ಕೋರ್ಸ್‌ಗಳು, ಶುಲ್ಕ, ವಿದ್ಯಾರ್ಥಿವೇತನ, ಪರೀಕ್ಷೆ, ಫಲಿತಾಂಶ, ಹಾಜರಾತಿ, ಗ್ರಂಥಾಲಯ, ಹಾಸ್ಟೆಲ್, ಸಾರಿಗೆ, ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಬಗ್ಗೆ ಉತ್ತರಿಸುತ್ತೇನೆ. ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ ಮಾತನಾಡಿ.",
+        "hi": "मैं कॉलेज छात्र सहायक हूँ। मैं प्रवेश, कोर्स, फीस, छात्रवृत्ति, परीक्षा, परिणाम, उपस्थिति, पुस्तकालय, हॉस्टल, परिवहन और प्लेसमेंट के बारे में उत्तर दे सकता हूँ। टाइप करें या माइक दबाकर बोलें।",
+        "mr": "मी कॉलेज विद्यार्थी सहाय्यक आहे. प्रवेश, अभ्यासक्रम, फी, शिष्यवृत्ती, परीक्षा, निकाल, उपस्थिती, ग्रंथालय, वसतिगृह, वाहतूक आणि प्लेसमेंटबद्दल उत्तर देऊ शकतो. टाइप करा किंवा माइक दाबून बोला."
+      }
+    },
+    {
+      "tag": "greeting",
+      "questions": ["hi", "hello", "hey", "good morning", "good afternoon", "good evening", "namaste", "namaskara", "hello bot", "hi there"],
+      "answer": "Hello! I am the college assistant. Ask me about admissions, courses, fees, exams, hostel, transport, placements and more.",
+      "answers": {
+        "kn": "ನಮಸ್ಕಾರ! ನಾನು ಕಾಲೇಜು ಸಹಾಯಕ. ಪ್ರವೇಶ, ಕೋರ್ಸ್‌ಗಳು, ಶುಲ್ಕ, ಪರೀಕ್ಷೆ, ಹಾಸ್ಟೆಲ್, ಸಾರಿಗೆ, ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಬಗ್ಗೆ ಕೇಳಿ.",
+        "hi": "नमस्ते! मैं कॉलेज सहायक हूँ। प्रवेश, कोर्स, फीस, परीक्षा, हॉस्टल, परिवहन और प्लेसमेंट के बारे में पूछिए।",
+        "mr": "नमस्कार! मी कॉलेज सहाय्यक आहे. प्रवेश, अभ्यासक्रम, फी, परीक्षा, वसतिगृह, वाहतूक आणि प्लेसमेंटबद्दल विचारा."
+      }
+    },
+    {
+      "tag": "thanks",
+      "questions": ["thanks", "thank you", "thank you so much", "thanks a lot", "great thanks", "ok thanks", "dhanyavad", "dhanyavadagalu"],
+      "answer": "You are welcome! Ask me anything else about the college.",
+      "answers": {
+        "kn": "ಸ್ವಾಗತ! ಕಾಲೇಜಿನ ಬಗ್ಗೆ ಇನ್ನೇನಾದರೂ ಕೇಳಿ.",
+        "hi": "आपका स्वागत है! कॉलेज के बारे में और कुछ पूछिए।",
+        "mr": "तुमचे स्वागत आहे! कॉलेजबद्दल आणखी काही विचारा."
+      }
+    },
+    {
+      "tag": "bye",
+      "questions": ["bye", "goodbye", "see you", "see you later", "good night", "ok bye", "exit", "quit"],
+      "answer": "Goodbye! All the best with your studies.",
+      "answers": {
+        "kn": "ಹೋಗಿ ಬನ್ನಿ! ನಿಮ್ಮ ಓದಿಗೆ ಶುಭಾಶಯಗಳು.",
+        "hi": "अलविदा! आपकी पढ़ाई के लिए शुभकामनाएँ।",
+        "mr": "निरोप! तुमच्या अभ्यासासाठी शुभेच्छा."
+      }
+    },
+    {
+      "tag": "about_college",
+      "questions": ["about the college", "tell me about aitm", "what is angadi institute", "college information", "introduce the college", "who runs the college", "about angadi institute of technology and management", "college overview"],
+      "answer": "Angadi Institute of Technology and Management (AITM) is an engineering college in Belagavi, run by the Suresh Angadi Education Foundation. It is approved by AICTE, affiliated to Visvesvaraya Technological University (VTU), Belagavi, and accredited by NBA and NAAC."
+    },
+    {
+      "tag": "location",
+      "questions": ["where is the college", "college address", "location of college", "how to reach the college", "college location", "where is aitm located", "campus address", "how do i reach college"],
+      "answer": "The college is on Savagaon Road, Belagavi - 590009 (Late Dr. Suresh Angadi Marg). Use any map app and search for 'Angadi Institute of Technology and Management' for directions."
+    },
+    {
+      "tag": "affiliation",
+      "questions": ["which university is the college affiliated to", "is the college approved by aicte", "naac accreditation", "nba accreditation", "vtu affiliation", "is the college recognised", "college accreditation", "approval details"],
+      "answer": "The college is approved by AICTE, New Delhi, affiliated to Visvesvaraya Technological University (VTU), Belagavi, and accredited by NBA and NAAC."
+    },
+    {
+      "tag": "courses",
+      "questions": ["what courses are offered", "list of courses", "which branches are available", "engineering branches", "what programs do you offer", "available departments", "which departments are there", "courses available", "be programs", "do you have computer science"],
+      "answer": "The college offers B.E. engineering programmes under VTU, including Computer Science & Engineering and other branches. For the complete and current list of branches and intake, check the official website or contact the admission office."
+    },
+    {
+      "tag": "admission_process",
+      "questions": ["how to apply for admission", "admission process", "how can i get admission", "how to join the college", "admission procedure", "apply online", "admission open", "when does admission start", "i want to take admission"],
+      "answer": "Admission to B.E. is through the Karnataka counselling process (KEA, based on KCET / COMEDK scores) for government and COMEDK seats, and through the management quota directly at the college. Check the college website and admission office for the current year's dates and forms."
+    },
+    {
+      "tag": "eligibility",
+      "questions": ["what is the eligibility for engineering", "eligibility criteria", "minimum marks required for admission", "who can apply", "qualification required", "required percentage in 12th", "pcm marks needed", "am i eligible for admission"],
+      "answer": "Generally you need to pass 2nd PUC / 12th with Physics and Mathematics plus Chemistry / Biology / Computer Science / Electronics, with the minimum aggregate set by VTU / AICTE, and a valid KCET / COMEDK score for counselling seats. Diploma holders can apply for lateral entry to the 2nd year. Confirm the exact percentage on the official admission notice."
+    },
+    {
+      "tag": "documents",
+      "questions": ["documents required for admission", "which certificates are needed", "what documents to bring", "admission documents list", "required documents", "documents for joining", "certificates needed for admission"],
+      "answer": "Usually required: SSLC and PUC / 12th marks cards, KCET / COMEDK rank or admit card, transfer certificate, study and conduct certificate, caste / income certificate (if applicable), Aadhaar card, passport-size photographs, and migration certificate (if from another board). Bring originals and photocopies."
+    },
+    {
+      "tag": "fees",
+      "questions": ["what are the fee details", "fee structure", "how much is the fee", "college fees", "tuition fee", "engineering fees", "how to pay fees", "fee payment", "last date for fee payment", "what is the cost of the course", "exam fee", "how to pay exam fee", "examination fee amount", "hostel fee", "fee for hostle"],
+      "answer": "The fee depends on the branch and the admission category (government quota, COMEDK or management). Please check the notice board or contact the accounts office for the exact fee and due dates. Fees are normally paid at the college accounts office or through the online link shared by the college."
+    },
+    {
+      "tag": "scholarship",
+      "questions": ["are scholarships available", "scholarship details", "how to apply for scholarship", "fee concession", "government scholarship", "post matric scholarship", "financial aid", "state scholarship portal", "minority scholarship"],
+      "answer": "Eligible students can apply for government scholarships such as the State Scholarship Portal (SSP) and National Scholarship Portal (NSP), including post-matric and minority schemes. Contact the scholarship cell or the office with your income and caste certificates and keep an eye on the deadlines."
+    },
+    {
+      "tag": "exam_schedule",
+      "questions": ["when are the exams", "exam schedule", "exam timetable", "semester exam dates", "when is the next exam", "internal exam dates", "see exam date", "vtu exam time table", "when do exams start"],
+      "answer": "Semester end exams (SEE) are conducted by VTU and their timetable is published at vtu.ac.in. Internal assessment (IA) tests are scheduled by the college and displayed on the department notice board. Check those two places for the latest dates."
+    },
+    {
+      "tag": "results",
+      "questions": ["how to check results", "where to see vtu results", "exam results", "when will results be declared", "result date", "semester results", "how can i see my marks", "check my marks"],
+      "answer": "VTU results are published at results.vtu.ac.in. Enter your University Seat Number (USN) to see your marks. Internal marks are shared by your department."
+    },
+    {
+      "tag": "revaluation",
+      "questions": ["how to apply for revaluation", "revaluation process", "photocopy of answer script", "re evaluation of paper", "apply for revaluation", "how to get answer sheet copy", "challenge valuation"],
+      "answer": "After results, you can apply for photocopy and revaluation on the VTU portal within the dates announced by VTU, paying the prescribed fee online. The college office can guide you through the steps."
+    },
+    {
+      "tag": "backlog",
+      "questions": ["what if i fail a subject", "backlog rules", "how to clear backlog", "supplementary exam", "arrear exams", "failed in exam what to do", "reappear for exam", "back paper"],
+      "answer": "If you fail a subject, you can reappear in the next VTU examination cycle by registering and paying the exam fee through the college. Follow the current VTU scheme for the number of attempts and promotion rules."
+    },
+    {
+      "tag": "syllabus",
+      "questions": ["where can i get the syllabus", "download syllabus", "vtu syllabus", "cbcs scheme syllabus", "subject syllabus", "syllabus copy", "course structure", "credits scheme", "what subjects are in each semester"],
+      "answer": "The syllabus follows the VTU CBCS (Choice Based Credit System) scheme. You can download the scheme and syllabus for your branch and admission year from vtu.ac.in, and your department also shares a copy."
+    },
+    {
+      "tag": "attendance",
+      "questions": ["what is the attendance requirement", "minimum attendance", "attendance percentage", "attendance shortage", "detained due to attendance", "attendance rules", "condonation of attendance", "how much attendance is required for exams"],
+      "answer": "VTU requires a minimum attendance in each subject to be eligible for the semester exams (commonly 75%). Students with shortage may be detained. Check the current VTU rule and the college attendance notice, and speak to your class coordinator in case of genuine medical or other reasons."
+    },
+    {
+      "tag": "timetable",
+      "questions": ["class timetable", "where to find the time table", "class timings", "college timings", "what time does college start", "lecture schedule", "working hours of college", "when does college end"],
+      "answer": "Class timetables are displayed on department notice boards and shared by the class coordinator. For the exact college start and end timing, please check the notice board or the office."
+    },
+    {
+      "tag": "library",
+      "questions": ["is there a library", "library timings", "library facilities", "how to borrow books", "library membership", "digital library", "e resources", "reading room", "book bank"],
+      "answer": "The college library has textbooks, reference books, journals and digital resources, plus a reading room. Students get library membership with their ID card and can borrow books as per library rules. Check the library for opening hours."
+    },
+    {
+      "tag": "hostel",
+      "questions": ["is hostel available", "hostel facility", "hostel fees", "boys hostel", "girls hostel", "accommodation for students", "how to apply for hostel", "hostel rules", "hostel mess food", "where can i stay"],
+      "answer": "Hostel accommodation is available for students who need it. Seats are limited, so apply at the hostel office / admission office early. Please check the notice board or contact the hostel warden for fees, rules and mess details."
+    },
+    {
+      "tag": "transport",
+      "questions": ["is there a college bus", "bus facility", "transport facility", "bus routes", "bus pass", "how do students travel to college", "college bus timings", "bus fee"],
+      "answer": "Check with the transport / administration office for available college bus routes, timings and fees. City buses on Savagaon Road also serve the campus area."
+    },
+    {
+      "tag": "canteen",
+      "questions": ["is there a canteen", "canteen facility", "food in college", "where can i eat in college", "cafeteria", "canteen timings", "snacks and lunch", "mess facility"],
+      "answer": "The campus has a canteen for snacks and meals during college hours. Opening times and menus are available at the canteen."
+    },
+    {
+      "tag": "placements",
+      "questions": ["tell me about placements", "placement details", "which companies visit", "placement cell", "campus recruitment", "placement training", "job opportunities after engineering", "highest package", "placement record"],
+      "answer": "The Training and Placement Cell organises aptitude, technical and soft-skill training and invites companies for campus recruitment drives. Final-year students are eligible to sit for drives. Contact the placement cell for the latest statistics and the list of recruiting companies."
+    },
+    {
+      "tag": "internship",
+      "questions": ["how to get an internship", "internship details", "is internship compulsory", "summer internship", "industrial training", "internship certificate", "project work internship", "apply for internship"],
+      "answer": "Internships and project work are part of the VTU curriculum in the higher semesters. The department and placement cell help students find internships, and you submit the internship report and certificate to your department."
+    },
+    {
+      "tag": "clubs_events",
+      "questions": ["are there student clubs", "college events", "technical fest", "cultural fest", "extracurricular activities", "student activities", "hackathon", "coding club", "nss", "workshops and seminars"],
+      "answer": "The college organises technical and cultural events, workshops and seminars, and has student clubs and activities such as NSS. Notices about upcoming events are shared on the notice board and by your department."
+    },
+    {
+      "tag": "sports",
+      "questions": ["sports facilities", "playground", "cricket ground", "gym facility", "indoor games", "sports day", "is there a sports team", "physical education", "volleyball court"],
+      "answer": "The campus provides sports and physical-education facilities, and the college takes part in inter-college (VTU) sports events. Contact the physical education department to join a team."
+    },
+    {
+      "tag": "labs_wifi",
+      "questions": ["lab facilities", "is wifi available", "computer lab", "internet facility on campus", "campus wifi", "labs in each department", "laboratory equipment", "do you have a computer centre"],
+      "answer": "Each department has laboratories as required by the VTU curriculum, and the computer labs provide internet access. Ask your department about Wi-Fi access and lab timings."
+    },
+    {
+      "tag": "certificates",
+      "questions": ["how to get bonafide certificate", "bonafide certificate", "transfer certificate", "study certificate", "how to get tc", "marks card duplicate", "id card lost", "apply for certificate", "conduct certificate"],
+      "answer": "Apply at the college office with a written request (and the fee, if any) for bonafide, study or conduct certificates, and transfer certificates. For a lost ID card, report to the office for a duplicate."
+    },
+    {
+      "tag": "holidays",
+      "questions": ["holiday list", "when are the holidays", "vacation dates", "college holidays", "dasara holidays", "summer vacation", "academic calendar", "semester start date", "is tomorrow a holiday"],
+      "answer": "The VTU academic calendar and the college holiday list are published at the start of every semester. Check the notice board or vtu.ac.in for the exact dates."
+    },
+    {
+      "tag": "contact",
+      "questions": ["contact number of the college", "college phone number", "email id of college", "how to contact the office", "office timings", "administrative office", "contact details", "who to contact for help", "helpline", "college website"],
+      "answer": "You can reach the college office during working hours at the administrative block, Savagaon Road, Belagavi. Please check the official website for the current phone number, email id and office timings."
+    },
+    {
+      "tag": "anti_ragging",
+      "questions": ["ragging complaint", "anti ragging rules", "what to do if i am ragged", "anti ragging committee", "complaint against ragging", "is ragging allowed", "ragging helpline"],
+      "answer": "Ragging is strictly banned and punishable under UGC / AICTE regulations and Karnataka law. Report it immediately to the Anti-Ragging Committee, your department head or the principal. You can also use the national anti-ragging helpline 1800-180-5522."
+    },
+    {
+      "tag": "grievance",
+      "questions": ["how to give a complaint", "student grievance", "grievance cell", "i have a problem who do i talk to", "complaint box", "suggestion for college", "mentor system", "counselling for students", "student counsellor"],
+      "answer": "Students can raise concerns with their class mentor / proctor, the head of department, or the grievance redressal cell. Many colleges also have a student counsellor; ask the office for the current contact."
+    }
+  ]
+}
