@@ -2,71 +2,301 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ college_name }} - AI Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" id="themeColorMeta" content="#181c23">
+  <title>{{ college_name }} — CampusAI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <div class="app" id="app">
+  <div class="studio-root" id="app" data-college="{{ college_name }}">
+    <div class="studio-frame">
 
-    <!-- Sidebar: chat history + AI setup -->
-    <aside class="sidebar" id="sidebar" aria-label="Chat history">
-      <div class="brand">
-        <span class="brand-name">{{ college_name }}</span>
-        <span class="brand-sub" id="brandSub">Student &amp; Personal Assistant</span>
+      <!-- Ambient dark-glow + floating particles -->
+      <div class="ambient-layer" aria-hidden="true">
+        <div class="bg-home-glow"></div>
+        <div class="ambient-blob ambient-blob-1"></div>
+        <div class="ambient-blob ambient-blob-2"></div>
+        <span class="ambient-particle p1"></span>
+        <span class="ambient-particle p2"></span>
+        <span class="ambient-particle p3"></span>
       </div>
-      <button class="btn-new" id="newChatBtn" type="button">New chat</button>
-      <h2 class="history-title" id="historyTitle">Chat history</h2>
-      <ul class="history" id="historyList"></ul>
 
-      <div class="sidebar-footer">
-        <button class="ai-btn" id="aiSetupBtn" type="button">
-          <span class="ai-dot" id="aiDot" aria-hidden="true"></span>
-          <span id="aiStatusText">{{ 'Gemini AI: Connected' if ai_configured else 'AI Setup: Add Key' }}</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- Main chat area -->
-    <main class="chat">
-      <header class="topbar">
-        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-label="Show chat history">&#9776;</button>
-        <div class="topbar-title" id="chatTitle">New chat</div>
-
-        <div class="mode-switch" role="group" aria-label="Assistant mode">
-          <button class="mode-btn" id="modeCollegeBtn" type="button" data-mode="college" aria-pressed="true">College</button>
-          <button class="mode-btn" id="modePersonalBtn" type="button" data-mode="personal" aria-pressed="false">Personal</button>
+      <!-- Docked Sidebar (Desktop) / Slide-over Glass Drawer (Mobile) -->
+      <aside class="sidebar" id="sidebar" aria-label="Chat history">
+        <div class="drawer-head">
+          <div class="drawer-brand">
+            <svg class="star-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M12 1c.6 5.6 4.4 10.4 11 11-6.6.6-10.4 5.4-11 11-.6-5.6-4.4-10.4-11-11 6.6-.6 10.4-5.4 11-11z" fill="currentColor"/>
+            </svg>
+            <div>
+              <span class="brand-name">CampusAI</span>
+              <span class="brand-sub" id="brandSub">Student &amp; Personal Assistant</span>
+            </div>
+          </div>
+          <button class="drawer-close" id="closeDrawerBtn" type="button" aria-label="Close menu">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
         </div>
 
-        <label class="lang">
-          <span class="lang-label" id="langLabel">Language</span>
-          <select id="langSelect">
-            {% for l in languages %}
-            <option value="{{ l.code }}" data-speech="{{ l.speech }}">{{ l.name }}</option>
-            {% endfor %}
-          </select>
-        </label>
-
-        <button class="tool" id="speakBtn" type="button" aria-pressed="false">Read aloud: off</button>
-        <button class="tool" id="downloadBtn" type="button">Download</button>
-        <button class="tool tool-danger" id="clearBtn" type="button">Clear chat</button>
-      </header>
-
-      <div class="messages" id="messages" role="log" aria-live="polite"></div>
-
-      <div class="chips" id="chips"></div>
-
-      <form class="composer" id="composer" autocomplete="off">
-        <button class="mic" id="micBtn" type="button" aria-label="Speak your question" aria-pressed="false">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2z"/>
+        <button class="btn-new" id="newChatBtn" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/>
           </svg>
+          <span id="newChatLabel">New chat</span>
         </button>
-        <input id="input" type="text" maxlength="2000" placeholder="Ask about admissions, fees, exams..." aria-label="Your question">
-        <button class="send" id="sendBtn" type="submit">Send</button>
-      </form>
-      <div class="status" id="status" role="status"></div>
-    </main>
+
+        <h2 class="history-title" id="historyTitle">Recent</h2>
+        <ul class="history no-scrollbar" id="historyList"></ul>
+
+        <div class="sidebar-footer">
+          <button class="drawer-footer-btn" id="drawerVoiceBtn" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+            </svg>
+            <span id="talkWithLabel">Talk with CampusAI</span>
+          </button>
+          <button class="drawer-footer-btn" id="drawerAiBtn" type="button">
+            <span class="ai-dot" id="drawerAiDot" aria-hidden="true"></span>
+            <span id="drawerAiText">{{ 'Gemini AI: Connected' if ai_configured else 'AI Setup: Add Key' }}</span>
+          </button>
+        </div>
+      </aside>
+      <button class="drawer-scrim" id="drawerScrim" type="button" aria-label="Close menu"></button>
+
+      <!-- Main studio foreground -->
+      <div class="studio-main" id="studioMain">
+
+        <!-- Top floating glass header -->
+        <header class="topbar">
+          <button class="glass-circle mobile-only-btn" id="menuBtn" type="button" aria-label="Show chat history">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+          </button>
+
+          <button class="brand-pill" id="brandPillBtn" type="button" title="Start a new chat">
+            <span class="brand-star-wrap animate-float-soft" aria-hidden="true">
+              <svg class="star-mark" viewBox="0 0 24 24" width="20" height="20">
+                <path d="M12 1c.6 5.6 4.4 10.4 11 11-6.6.6-10.4 5.4-11 11-.6-5.6-4.4-10.4-11-11 6.6-.6 10.4-5.4 11-11z" fill="currentColor"/>
+              </svg>
+            </span>
+            <span class="brand-pill-text">
+              <span class="brand-pill-title" id="chatTitle">CampusAI</span>
+              <span class="brand-pill-sub">
+                <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+                <span id="modeStatusLabel">College Assistant</span>
+              </span>
+            </span>
+          </button>
+
+          <div class="topbar-right">
+            <!-- Inline Glass Bar (Desktop >= 900px) / Dropdown Popover (Mobile < 900px) -->
+            <div class="topbar-tools" id="settingsPopover">
+              <div class="popover-section">
+                <span class="popover-label" id="langLabel">Language</span>
+                <select class="glass-select" id="langSelect" aria-label="Language">
+                  {% for l in languages %}
+                  <option value="{{ l.code }}" data-speech="{{ l.speech }}">{{ l.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="popover-divider"></div>
+              <button class="popover-item" id="themeBtn" type="button" title="Switch color mode (Slate & Ice / Paper & Olive)">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                <span id="themeBtnLabel">Slate &amp; Ice</span>
+              </button>
+              <div class="popover-divider"></div>
+              <button class="popover-item" id="speakBtn" type="button" aria-pressed="false" title="Read replies aloud">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+                </svg>
+                <span id="speakBtnLabel">Read aloud: off</span>
+              </button>
+              <button class="popover-item" id="downloadBtn" type="button" title="Download chat transcript">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                <span id="downloadBtnLabel">Download</span>
+              </button>
+              <button class="popover-item popover-danger" id="clearBtn" type="button" title="Clear current chat">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+                <span id="clearBtnLabel">Clear chat</span>
+              </button>
+              <div class="popover-divider"></div>
+              <button class="popover-item popover-ai-item" id="aiSetupBtn" type="button" title="Configure Gemini API key">
+                <span class="ai-dot" id="aiDot" aria-hidden="true"></span>
+                <span id="aiStatusText">{{ 'Gemini AI: Connected' if ai_configured else 'AI Setup: Add Key' }}</span>
+              </button>
+            </div>
+
+            <button class="glass-circle settings-trigger mobile-only-btn" id="settingsBtn" type="button" aria-label="Settings and tools" aria-expanded="false">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>
+              </svg>
+              <span class="ai-corner-dot" id="aiCornerDot" aria-hidden="true"></span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Welcome / Empty State with 3D Particle Orb -->
+        <section class="welcome-stage" id="welcomeStage">
+          <div class="orb-stage">
+            <div class="orb-hover-wrap">
+              <canvas class="orb-canvas" id="orbCanvas" width="230" height="230" aria-hidden="true"></canvas>
+              <span class="orb-bloom-ring" aria-hidden="true"></span>
+            </div>
+          </div>
+          <p class="welcome-kicker" id="welcomeKicker">Hi, I'm CampusAI!</p>
+          <h1 class="welcome-heading" id="welcomeHeading">
+            <span class="welcome-line line-1" id="welcomeLine1">What are we</span>
+            <span class="welcome-line line-2" id="welcomeLine2">studying today?</span>
+          </h1>
+        </section>
+
+        <!-- Conversation Thread -->
+        <div class="messages-wrap" id="messagesWrap" hidden>
+          <div class="messages no-scrollbar" id="messages" role="log" aria-live="polite"></div>
+          <button class="scroll-bottom-btn" id="scrollBottomBtn" type="button" aria-label="Scroll to latest answer" hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Bottom Studio Dock (Centered on Desktop, Full-width on Mobile) -->
+        <div class="bottom-dock">
+          <!-- Active Mode Pill + Inline Status -->
+          <div class="composer-meta">
+            <div class="active-pills">
+              <div class="mode-switch" role="group" aria-label="Assistant mode">
+                <button class="mode-btn" id="modeCollegeBtn" type="button" data-mode="college" aria-pressed="true">College</button>
+                <button class="mode-btn" id="modePersonalBtn" type="button" data-mode="personal" aria-pressed="false">Personal</button>
+              </div>
+              <span class="lang-chip" id="langChipBtn" role="button" tabindex="0" title="Change language">EN</span>
+            </div>
+            <div class="status" id="status" role="status"></div>
+          </div>
+
+          <!-- Floating Glass Pill Composer -->
+          <div class="composer-shell">
+            <div class="glass-popover plus-popover" id="plusPopover" hidden>
+              <button class="popover-item" id="plusVoiceBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+                </svg>
+                <span id="plusVoiceLabel">Start voice studio</span>
+              </button>
+              <button class="popover-item" id="plusNewChatBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 5v14"/><path d="M5 12h14"/>
+                </svg>
+                <span id="plusNewChatLabel">New chat</span>
+              </button>
+              <button class="popover-item" id="plusAiBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>
+                </svg>
+                <span id="plusAiLabel">Gemini AI Setup</span>
+              </button>
+            </div>
+
+            <form class="composer" id="composer" autocomplete="off">
+              <button class="composer-icon-btn plus-btn" id="plusBtn" type="button" aria-label="Quick actions" aria-expanded="false">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"/><path d="M12 5v14"/>
+                </svg>
+              </button>
+
+              <textarea id="input" rows="1" maxlength="2000" placeholder="Ask CampusAI" aria-label="Your question"></textarea>
+
+              <div class="composer-right">
+                <button class="composer-icon-btn" id="modeCycleBtn" type="button" aria-label="Switch mode" title="Switch College / Personal mode">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>
+                  </svg>
+                </button>
+
+                <button class="composer-icon-btn" id="micBtn" type="button" aria-label="Dictate" title="Dictate" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+                  </svg>
+                </button>
+
+                <button class="voice-action-btn" id="sendBtn" type="submit" aria-label="Send" hidden>
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>
+                  </svg>
+                </button>
+
+                <button class="voice-action-btn" id="voiceChatBtn" type="button" aria-label="Start voice chat" title="Start voice chat">
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
+                  </svg>
+                </button>
+              </div>
+            </form>
+
+            <button class="theme-chip" id="themeChipBtn" type="button" title="Change color mode">
+              <span class="theme-swatch" aria-hidden="true"></span>
+              <span id="themeChipLabel">Slate</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Full-Screen Voice Chat Studio Overlay -->
+      <section class="voice-overlay" id="voiceOverlay" hidden aria-label="Voice chat studio">
+        <div class="voice-aura" aria-hidden="true"></div>
+        <div class="voice-topbar">
+          <button class="glass-circle" id="voiceBackBtn" type="button" aria-label="Back to chat">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+            </svg>
+          </button>
+          <span class="voice-mode-badge" id="voiceModeBadge">Voice Studio</span>
+          <button class="glass-circle" id="voiceMuteBtn" type="button" aria-label="Mute microphone" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="voice-center">
+          <div class="cloud-orb" id="cloudOrb" aria-hidden="true">
+            <div class="cloud-orb-layer cloud-a"></div>
+            <div class="cloud-orb-layer cloud-b"></div>
+          </div>
+          <p class="voice-state-text" id="voiceStateText" aria-live="polite">Listening…</p>
+          <p class="voice-transcript" id="voiceTranscript"></p>
+          <p class="voice-reply-preview" id="voiceReplyPreview"></p>
+        </div>
+
+        <div class="voice-bottom">
+          <form class="voice-type-bar" id="voiceTypeForm" autocomplete="off">
+            <input id="voiceTypeInput" type="text" placeholder="Type a message..." aria-label="Type a message in voice mode">
+            <button class="voice-action-btn voice-mini-send" type="submit" aria-label="Send">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>
+              </svg>
+            </button>
+          </form>
+          <button class="voice-end-btn" id="voiceEndBtn" type="button" aria-label="End voice chat">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+    </div>
   </div>
 
   <!-- Gemini API Key Setup Modal -->
@@ -87,10 +317,10 @@
         <input class="modal-input" id="aiKeyInput" type="password" placeholder="Paste your GEMINI_API_KEY (AIza...)" aria-label="Gemini API key">
         <div class="modal-feedback" id="aiFeedback"></div>
         <div class="modal-actions">
-          <button class="tool tool-danger" id="aiRemoveBtn" type="button">Remove key</button>
+          <button class="btn-ghost-danger" id="aiRemoveBtn" type="button">Remove key</button>
           <div class="modal-actions-right">
-            <button class="tool" id="aiCancelBtn" type="button">Cancel</button>
-            <button class="send modal-save" id="aiSaveBtn" type="submit">Save &amp; Test</button>
+            <button class="btn-ghost" id="aiCancelBtn" type="button">Cancel</button>
+            <button class="btn-primary-pill" id="aiSaveBtn" type="submit">Save &amp; Test</button>
           </div>
         </div>
       </form>

@@ -1,9 +1,9 @@
-/* College + Personal Hybrid Chatbot - browser logic
+/* CampusAI — Orbit Voice Chat Studio UI + College/Personal Hybrid Backend Integration
  * Modes .............. College Assistant (FAQ + Gemini RAG) / Personal Assistant (Gemini)
- * Voice input ........ Web Speech API (SpeechRecognition)   - Chrome / Edge / Safari
+ * Voice input ........ Web Speech API (SpeechRecognition) + Full-Screen Voice Chat Studio
  * Read replies aloud . Web Speech API (speechSynthesis)
  * Languages .......... English, Kannada, Hindi, Marathi
- * History ............ stored on the server (SQLite), listed in the sidebar
+ * History ............ stored on the server (SQLite), listed in the slide-over drawer
  */
 (function () {
   "use strict";
@@ -11,122 +11,227 @@
   // ------------------------------------------------------------ UI text in every language
   const UI = {
     en: {
-      sub: "Student & Personal Assistant", newChat: "New chat", history: "Chat history", noHistory: "No chats yet",
+      sub: "Student & Personal Assistant", newChat: "New chat", history: "Recent", noHistory: "Your conversations will appear here.",
       language: "Language", modeCollege: "College", modePersonal: "Personal",
-      placeholderCollege: "Ask about admissions, fees, exams...",
-      placeholderPersonal: "Ask anything for personal work, study, or code...",
-      send: "Send", clear: "Clear chat", download: "Download",
+      modeStatusCollege: "College Assistant", modeStatusPersonal: "Personal Assistant",
+      placeholderCollege: "Ask CampusAI", placeholderPersonal: "Ask Personal AI",
+      clear: "Clear chat", download: "Download",
       speakOn: "Read aloud: on", speakOff: "Read aloud: off",
-      welcomeCollegeTitle: "College Assistant",
-      welcomeCollegeText: "Ask about admissions, courses, fees, exams, hostel or placements. Type your question or tap the microphone.",
-      welcomePersonalTitle: "Personal AI Assistant",
-      welcomePersonalText: "Ask for help with writing, studying, coding, summaries, or daily tasks. I remember the conversation in this chat.",
-      listening: "Listening... speak now", thinking: "Typing...",
+      welcomeKicker: "Hi, I'm CampusAI!",
+      welcomeCollegeL1: "What are we", welcomeCollegeL2: "studying today?",
+      welcomePersonalL1: "How can I", welcomePersonalL2: "help you today?",
+      listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…",
+      voiceMuted: "Microphone muted",
+      thinkingBubble: "Thinking through your question…",
+      yourQuestion: "Your question", answerLabel: "Answer",
+      copy: "Copy", copied: "Copied", readAloud: "Read aloud",
+      talkWith: "Talk with CampusAI", startVoice: "Start voice studio", aiSetup: "Gemini AI Setup",
+      hintCollege: "College FAQ", hintPersonal: "Personal AI",
       confirmClear: "Clear all messages in this chat?", cleared: "Chat cleared.",
       emptyDownload: "This chat is empty, so there is nothing to download.", downloaded: "Transcript downloaded.",
-      noVoice: "Voice input is not supported in this browser. Please use Chrome, Edge or Safari.",
-      micDenied: "Microphone access was blocked. Allow the microphone in your browser settings and try again.",
-      noSpeech: "I did not hear anything. Tap the microphone and try again.",
-      voiceLang: "This browser cannot recognise speech in the selected language. Try typing instead.",
-      voiceError: "Voice input failed. Check your internet connection and try again.",
-      serverError: "Could not reach the server. Make sure the app is running.", newTitle: "New chat",
+      noVoice: "Voice input is not supported in this browser. Try Chrome, Edge or Safari.",
+      micDenied: "Microphone access was blocked. Allow the microphone in browser settings.",
+      noSpeech: "I did not hear anything. Tap the mic and try again.",
+      voiceLang: "Browser cannot recognise speech in this language. Try typing instead.",
+      voiceError: "Voice input failed. Check your connection and try again.",
+      serverError: "Could not reach the server. Make sure the app is running.", newTitle: "CampusAI",
       deleteChat: "Delete this chat", confirmDelete: "Delete this chat permanently?",
       aiConnected: "Gemini AI: Connected", aiNotSet: "AI Setup: Add Key",
-      aiNeedKeyPersonal: "Add your free Gemini API key in 'AI Setup' (sidebar) to use Personal mode."
+      aiNeedKeyPersonal: "Add your Gemini API key in AI Setup to use Personal mode."
     },
     kn: {
-      sub: "ವಿದ್ಯಾರ್ಥಿ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯಕ", newChat: "ಹೊಸ ಚಾಟ್", history: "ಚಾಟ್ ಇತಿಹಾಸ", noHistory: "ಇನ್ನೂ ಚಾಟ್‌ಗಳಿಲ್ಲ",
+      sub: "ವಿದ್ಯಾರ್ಥಿ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯಕ", newChat: "ಹೊಸ ಚಾಟ್", history: "ಇತ್ತೀಚಿನದು", noHistory: "ಇನ್ನೂ ಚಾಟ್‌ಗಳಿಲ್ಲ",
       language: "ಭಾಷೆ", modeCollege: "ಕಾಲೇಜು", modePersonal: "ವೈಯಕ್ತಿಕ",
-      placeholderCollege: "ಪ್ರವೇಶ, ಶುಲ್ಕ, ಪರೀಕ್ಷೆ ಬಗ್ಗೆ ಕೇಳಿ...",
-      placeholderPersonal: "ವೈಯಕ್ತಿಕ ಕೆಲಸ, ಅಧ್ಯಯನ ಅಥವಾ ಕೋಡ್ ಬಗ್ಗೆ ಕೇಳಿ...",
-      send: "ಕಳುಹಿಸಿ", clear: "ಚಾಟ್ ತೆರವುಗೊಳಿಸಿ", download: "ಡೌನ್‌ಲೋಡ್",
+      modeStatusCollege: "ಕಾಲೇಜು ಸಹಾಯಕ", modeStatusPersonal: "ವೈಯಕ್ತಿಕ ಸಹಾಯಕ",
+      placeholderCollege: "CampusAI ಅನ್ನು ಕೇಳಿ", placeholderPersonal: "ವೈಯಕ್ತಿಕ AI ಅನ್ನು ಕೇಳಿ",
+      clear: "ಚಾಟ್ ತೆರವುಗೊಳಿಸಿ", download: "ಡೌನ್‌ಲೋಡ್",
       speakOn: "ಓದಿ ಹೇಳು: ಆನ್", speakOff: "ಓದಿ ಹೇಳು: ಆಫ್",
-      welcomeCollegeTitle: "ಕಾಲೇಜು ಸಹಾಯಕ",
-      welcomeCollegeText: "ಪ್ರವೇಶ, ಕೋರ್ಸ್‌ಗಳು, ಶುಲ್ಕ, ಪರೀಕ್ಷೆ, ಹಾಸ್ಟೆಲ್ ಅಥವಾ ಪ್ಲೇಸ್‌ಮೆಂಟ್ ಬಗ್ಗೆ ಕೇಳಿ. ಟೈಪ್ ಮಾಡಿ ಅಥವಾ ಮೈಕ್ ಒತ್ತಿ.",
-      welcomePersonalTitle: "ವೈಯಕ್ತಿಕ AI ಸಹಾಯಕ",
-      welcomePersonalText: "ಬರವಣಿಗೆ, ಅಧ್ಯಯನ, ಕೋಡಿಂಗ್ ಅಥವಾ ದೈನಂದಿನ ಕೆಲಸಗಳಿಗೆ ಸಹಾಯ ಕೇಳಿ. ಈ ಚಾಟ್‌ನ ಹಿಂದಿನ ಮಾತುಗಳನ್ನು ನಾನು ನೆನಪಿಟ್ಟುಕೊಳ್ಳುತ್ತೇನೆ.",
-      listening: "ಆಲಿಸುತ್ತಿದ್ದೇನೆ... ಈಗ ಮಾತನಾಡಿ", thinking: "ಟೈಪ್ ಮಾಡುತ್ತಿದ್ದೇನೆ...",
+      welcomeKicker: "ನಮಸ್ಕಾರ, ನಾನು CampusAI!",
+      welcomeCollegeL1: "ಇಂದು ನಾವು ಏನು", welcomeCollegeL2: "ಕಲಿಯೋಣ?",
+      welcomePersonalL1: "ನಾನು ನಿಮಗೆ ಹೇಗೆ", welcomePersonalL2: "ಸಹಾಯ ಮಾಡಲಿ?",
+      listening: "ಆಲಿಸುತ್ತಿದ್ದೇನೆ…", thinking: "ಆಲೋಚಿಸುತ್ತಿದ್ದೇನೆ…", speaking: "ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ…",
+      voiceMuted: "ಮೈಕ್ರೊಫೋನ್ ಮ್ಯೂಟ್ ಆಗಿದೆ",
+      thinkingBubble: "ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಹುಡುಕುತ್ತಿದ್ದೇನೆ…",
+      yourQuestion: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ", answerLabel: "ಉತ್ತರ",
+      copy: "ಕಾಪಿ", copied: "ಕಾಪಿ ಆಯಿತು", readAloud: "ಓದಿ ಹೇಳು",
+      talkWith: "CampusAI ಜೊತೆ ಮಾತನಾಡಿ", startVoice: "ವಾಯ್ಸ್ ಸ್ಟುಡಿಯೋ ಪ್ರಾರಂಭಿಸಿ", aiSetup: "Gemini AI ಸೆಟಪ್",
+      hintCollege: "ಕಾಲೇಜು FAQ", hintPersonal: "ವೈಯಕ್ತಿಕ AI",
       confirmClear: "ಈ ಚಾಟ್‌ನ ಎಲ್ಲಾ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಬೇಕೆ?", cleared: "ಚಾಟ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",
       emptyDownload: "ಈ ಚಾಟ್ ಖಾಲಿಯಾಗಿದೆ, ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಏನೂ ಇಲ್ಲ.", downloaded: "ಚಾಟ್ ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ.",
-      noVoice: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ. Chrome, Edge ಅಥವಾ Safari ಬಳಸಿ.",
-      micDenied: "ಮೈಕ್ರೊಫೋನ್ ಪ್ರವೇಶ ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.",
-      noSpeech: "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮೈಕ್ ಒತ್ತಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-      voiceLang: "ಆಯ್ದ ಭಾಷೆಯ ಧ್ವನಿಯನ್ನು ಈ ಬ್ರೌಸರ್ ಗುರುತಿಸುವುದಿಲ್ಲ. ಟೈಪ್ ಮಾಡಿ.",
-      voiceError: "ಧ್ವನಿ ಇನ್‌ಪುಟ್ ವಿಫಲವಾಯಿತು. ಇಂಟರ್ನೆಟ್ ಪರಿಶೀಲಿಸಿ.",
-      serverError: "ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ. ಆ್ಯಪ್ ಚಾಲನೆಯಲ್ಲಿದೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.", newTitle: "ಹೊಸ ಚಾಟ್",
+      noVoice: "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಧ್ವನಿ ಇನ್‌ಪುಟ್ ಬೆಂಬಲಿತವಾಗಿಲ್ಲ.",
+      micDenied: "ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ.",
+      noSpeech: "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      voiceLang: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಗುರುತಿಸಲಾಗುತ್ತಿಲ್ಲ.",
+      voiceError: "ಧ್ವನಿ ಇನ್‌ಪುಟ್ ವಿಫಲವಾಯಿತು.",
+      serverError: "ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ.", newTitle: "CampusAI",
       deleteChat: "ಈ ಚಾಟ್ ಅಳಿಸಿ", confirmDelete: "ಈ ಚಾಟ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೆ?",
       aiConnected: "Gemini AI: ಸಂಪರ್ಕಿತ", aiNotSet: "AI ಸೆಟಪ್: ಕೀ ಸೇರಿಸಿ",
-      aiNeedKeyPersonal: "ವೈಯಕ್ತಿಕ ಮೋಡ್ ಬಳಸಲು ಸೈಡ್‌ಬಾರ್‌ನಲ್ಲಿರುವ 'AI ಸೆಟಪ್' ನಲ್ಲಿ Gemini API ಕೀ ಸೇರಿಸಿ."
+      aiNeedKeyPersonal: "ವೈಯಕ್ತಿಕ ಮೋಡ್‌ಗಾಗಿ 'AI ಸೆಟಪ್' ನಲ್ಲಿ Gemini API ಕೀ ಸೇರಿಸಿ."
     },
     hi: {
-      sub: "छात्र एवं व्यक्तिगत सहायक", newChat: "नई चैट", history: "चैट इतिहास", noHistory: "अभी कोई चैट नहीं",
+      sub: "छात्र एवं व्यक्तिगत सहायक", newChat: "नई चैट", history: "हाल की चैट", noHistory: "अभी कोई चैट नहीं",
       language: "भाषा", modeCollege: "कॉलेज", modePersonal: "व्यक्तिगत",
-      placeholderCollege: "प्रवेश, फीस, परीक्षा के बारे में पूछें...",
-      placeholderPersonal: "व्यक्तिगत काम, पढ़ाई या कोड के बारे में पूछें...",
-      send: "भेजें", clear: "चैट साफ़ करें", download: "डाउनलोड",
+      modeStatusCollege: "कॉलेज सहायक", modeStatusPersonal: "व्यक्तिगत सहायक",
+      placeholderCollege: "CampusAI से पूछें", placeholderPersonal: "पर्सनल AI से पूछें",
+      clear: "चैट साफ़ करें", download: "डाउनलोड",
       speakOn: "पढ़कर सुनाएँ: चालू", speakOff: "पढ़कर सुनाएँ: बंद",
-      welcomeCollegeTitle: "कॉलेज सहायक",
-      welcomeCollegeText: "प्रवेश, कोर्स, फीस, परीक्षा, हॉस्टल या प्लेसमेंट के बारे में पूछें। टाइप करें या माइक दबाएँ।",
-      welcomePersonalTitle: "व्यक्तिगत AI सहायक",
-      welcomePersonalText: "लिखने, पढ़ाई, कोडिंग या रोज़मर्रा के कामों में मदद माँगें। मुझे इस चैट की पिछली बातें याद रहेंगी।",
-      listening: "सुन रहा हूँ... अब बोलिए", thinking: "टाइप कर रहा हूँ...",
+      welcomeKicker: "नमस्ते, मैं CampusAI हूँ!",
+      welcomeCollegeL1: "आज हम क्या", welcomeCollegeL2: "पढ़ने वाले हैं?",
+      welcomePersonalL1: "आज मैं आपकी", welcomePersonalL2: "क्या मदद करूँ?",
+      listening: "सुन रहा हूँ…", thinking: "सोच रहा हूँ…", speaking: "बोल रहा हूँ…",
+      voiceMuted: "माइक्रोफ़ोन म्यूट है",
+      thinkingBubble: "आपके सवाल पर विचार कर रहा हूँ…",
+      yourQuestion: "आपका प्रश्न", answerLabel: "उत्तर",
+      copy: "कॉपी", copied: "कॉपी हुआ", readAloud: "सुनें",
+      talkWith: "CampusAI से बात करें", startVoice: "वॉइस स्टूडियो शुरू करें", aiSetup: "Gemini AI सेटअप",
+      hintCollege: "कॉलेज FAQ", hintPersonal: "पर्सनल AI",
       confirmClear: "इस चैट के सभी संदेश हटाएँ?", cleared: "चैट साफ़ हो गई।",
       emptyDownload: "यह चैट खाली है, डाउनलोड करने के लिए कुछ नहीं है।", downloaded: "चैट ट्रांसक्रिप्ट डाउनलोड हो गया।",
-      noVoice: "इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है। Chrome, Edge या Safari इस्तेमाल करें।",
-      micDenied: "माइक्रोफ़ोन की अनुमति रोकी गई है। ब्राउज़र सेटिंग में अनुमति दें।",
-      noSpeech: "कुछ सुनाई नहीं दिया। माइक दबाकर फिर कोशिश करें।",
-      voiceLang: "यह ब्राउज़र चुनी हुई भाषा की आवाज़ नहीं पहचान सकता। टाइप करें।",
-      voiceError: "वॉइस इनपुट विफल रहा। इंटरनेट जाँचें।",
-      serverError: "सर्वर तक नहीं पहुँच सके। जाँचें कि ऐप चल रहा है।", newTitle: "नई चैट",
+      noVoice: "इस ब्राउज़र में वॉइस इनपुट समर्थित नहीं है।",
+      micDenied: "माइक्रोफ़ोन की अनुमति रोकी गई है।",
+      noSpeech: "कुछ सुनाई नहीं दिया। फिर कोशिश करें।",
+      voiceLang: "यह ब्राउज़र इस भाषा की आवाज़ नहीं पहचान सकता।",
+      voiceError: "वॉइस इनपुट विफल रहा।",
+      serverError: "सर्वर तक नहीं पहुँच सके।", newTitle: "CampusAI",
       deleteChat: "यह चैट हटाएँ", confirmDelete: "क्या यह चैट हमेशा के लिए हटानी है?",
       aiConnected: "Gemini AI: जुड़ा हुआ है", aiNotSet: "AI सेटअप: कुंजी जोड़ें",
-      aiNeedKeyPersonal: "व्यक्तिगत मोड के लिए साइडबार में 'AI सेटअप' खोलकर मुफ़्त Gemini API कुंजी जोड़ें।"
+      aiNeedKeyPersonal: "व्यक्तिगत मोड के लिए 'AI सेटअप' में Gemini API कुंजी जोड़ें।"
     },
     mr: {
-      sub: "विद्यार्थी व वैयक्तिक सहाय्यक", newChat: "नवीन चॅट", history: "चॅट इतिहास", noHistory: "अजून चॅट नाहीत",
+      sub: "विद्यार्थी व वैयक्तिक सहाय्यक", newChat: "नवीन चॅट", history: "अलीकडील", noHistory: "अजून चॅट नाहीत",
       language: "भाषा", modeCollege: "कॉलेज", modePersonal: "वैयक्तिक",
-      placeholderCollege: "प्रवेश, फी, परीक्षा याबद्दल विचारा...",
-      placeholderPersonal: "वैयक्तिक काम, अभ्यास किंवा कोडबद्दल विचारा...",
-      send: "पाठवा", clear: "चॅट साफ करा", download: "डाउनलोड",
+      modeStatusCollege: "कॉलेज सहाय्यक", modeStatusPersonal: "वैयक्तिक सहाय्यक",
+      placeholderCollege: "CampusAI ला विचारा", placeholderPersonal: "पर्सनल AI ला विचारा",
+      clear: "चॅट साफ करा", download: "डाउनलोड",
       speakOn: "वाचून दाखवा: चालू", speakOff: "वाचून दाखवा: बंद",
-      welcomeCollegeTitle: "कॉलेज सहाय्यक",
-      welcomeCollegeText: "प्रवेश, अभ्यासक्रम, फी, परीक्षा, वसतिगृह किंवा प्लेसमेंटबद्दल विचारा. टाइप करा किंवा माइक दाबा.",
-      welcomePersonalTitle: "वैयक्तिक AI सहाय्यक",
-      welcomePersonalText: "लेखन, अभ्यास, कोडिंग किंवा दैनंदिन कामांसाठी मदत विचारा. या चॅटमधील मागील संवाद मला लक्षात राहतो.",
-      listening: "ऐकत आहे... आता बोला", thinking: "टाइप करत आहे...",
+      welcomeKicker: "नमस्कार, मी CampusAI आहे!",
+      welcomeCollegeL1: "आज आपण काय", welcomeCollegeL2: "अभ्यासणार आहोत?",
+      welcomePersonalL1: "आज मी तुम्हाला", welcomePersonalL2: "कशी मदत करू?",
+      listening: "ऐकत आहे…", thinking: "विचार करत आहे…", speaking: "बोलत आहे…",
+      voiceMuted: "मायक्रोफोन म्यूट आहे",
+      thinkingBubble: "तुमच्या प्रश्नाचे उत्तर शोधत आहे…",
+      yourQuestion: "तुमचा प्रश्न", answerLabel: "उत्तर",
+      copy: "कॉपी", copied: "कॉपी केले", readAloud: "ऐका",
+      talkWith: "CampusAI शी बोला", startVoice: "व्हॉइस स्टुडिओ सुरू करा", aiSetup: "Gemini AI सेटअप",
+      hintCollege: "कॉलेज FAQ", hintPersonal: "पर्सनल AI",
       confirmClear: "या चॅटमधील सर्व संदेश काढायचे?", cleared: "चॅट साफ केली.",
       emptyDownload: "ही चॅट रिकामी आहे, डाउनलोड करण्यासाठी काही नाही.", downloaded: "चॅट ट्रान्सक्रिप्ट डाउनलोड झाले.",
-      noVoice: "या ब्राउझरमध्ये व्हॉइस इनपुट समर्थित नाही. Chrome, Edge किंवा Safari वापरा.",
-      micDenied: "मायक्रोफोनची परवानगी नाकारली आहे. ब्राउझर सेटिंग्जमध्ये परवानगी द्या.",
-      noSpeech: "काही ऐकू आले नाही. माइक दाबून पुन्हा प्रयत्न करा.",
-      voiceLang: "हा ब्राउझर निवडलेल्या भाषेतील आवाज ओळखू शकत नाही. टाइप करा.",
-      voiceError: "व्हॉइस इनपुट अयशस्वी. इंटरनेट तपासा.",
-      serverError: "सर्व्हरशी संपर्क होऊ शकला नाही. अॅप सुरू आहे का ते तपासा.", newTitle: "नवीन चॅट",
+      noVoice: "या ब्राउझरमध्ये व्हॉइस इनपुट समर्थित नाही.",
+      micDenied: "मायक्रोफोनची परवानगी नाकारली आहे.",
+      noSpeech: "काही ऐकू आले नाही. पुन्हा प्रयत्न करा.",
+      voiceLang: "या भाषेतील आवाज ओळखता येत नाही.",
+      voiceError: "व्हॉइस इनपुट अयशस्वी.",
+      serverError: "सर्व्हरशी संपर्क होऊ शकला नाही.", newTitle: "CampusAI",
       deleteChat: "ही चॅट काढा", confirmDelete: "ही चॅट कायमची काढायची?",
       aiConnected: "Gemini AI: जोडलेले", aiNotSet: "AI सेटअप: की जोडा",
-      aiNeedKeyPersonal: "वैयक्तिक मोडसाठी साइडबारमधील 'AI सेटअप' मध्ये मोफत Gemini API की जोडा."
+      aiNeedKeyPersonal: "वैयक्तिक मोडसाठी 'AI सेटअप' मध्ये Gemini API की जोडा."
     }
   };
 
-  // ------------------------------------------------------------ state
+  const STAR_SVG = `<svg class="star-mark" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 1c.6 5.6 4.4 10.4 11 11-6.6.6-10.4 5.4-11 11-.6-5.6-4.4-10.4-11-11 6.6-.6 10.4-5.4 11-11z" fill="currentColor"/></svg>`;
+
+  // ------------------------------------------------------------ DOM refs
   const $ = (id) => document.getElementById(id);
   const el = {
-    app: $("app"), menuBtn: $("menuBtn"), newChat: $("newChatBtn"), historyList: $("historyList"),
-    historyTitle: $("historyTitle"), brandSub: $("brandSub"), chatTitle: $("chatTitle"),
-    modeCollegeBtn: $("modeCollegeBtn"), modePersonalBtn: $("modePersonalBtn"),
-    langSelect: $("langSelect"), langLabel: $("langLabel"), speakBtn: $("speakBtn"),
-    downloadBtn: $("downloadBtn"), clearBtn: $("clearBtn"), messages: $("messages"), chips: $("chips"),
-    composer: $("composer"), input: $("input"), send: $("sendBtn"), mic: $("micBtn"), status: $("status"),
-    aiSetupBtn: $("aiSetupBtn"), aiDot: $("aiDot"), aiStatusText: $("aiStatusText"),
-    aiModal: $("aiModal"), aiCloseBtn: $("aiCloseBtn"), aiCancelBtn: $("aiCancelBtn"),
-    aiKeyForm: $("aiKeyForm"), aiKeyInput: $("aiKeyInput"), aiKeyMeta: $("aiKeyMeta"),
-    aiFeedback: $("aiFeedback"), aiSaveBtn: $("aiSaveBtn"), aiRemoveBtn: $("aiRemoveBtn")
+    app: $("app"),
+    menuBtn: $("menuBtn"),
+    brandPillBtn: $("brandPillBtn"),
+    chatTitle: $("chatTitle"),
+    statusDot: $("statusDot"),
+    modeStatusLabel: $("modeStatusLabel"),
+    settingsBtn: $("settingsBtn"),
+    settingsPopover: $("settingsPopover"),
+    aiCornerDot: $("aiCornerDot"),
+    langSelect: $("langSelect"),
+    langLabel: $("langLabel"),
+    langChipBtn: $("langChipBtn"),
+    themeChipBtn: $("themeChipBtn"),
+    themeChipLabel: $("themeChipLabel"),
+    themeBtn: $("themeBtn"),
+    themeBtnLabel: $("themeBtnLabel"),
+    themeColorMeta: $("themeColorMeta"),
+    speakBtn: $("speakBtn"),
+    speakBtnLabel: $("speakBtnLabel"),
+    downloadBtn: $("downloadBtn"),
+    downloadBtnLabel: $("downloadBtnLabel"),
+    clearBtn: $("clearBtn"),
+    clearBtnLabel: $("clearBtnLabel"),
+    aiSetupBtn: $("aiSetupBtn"),
+    aiDot: $("aiDot"),
+    aiStatusText: $("aiStatusText"),
+
+    welcomeStage: $("welcomeStage"),
+    orbCanvas: $("orbCanvas"),
+    welcomeKicker: $("welcomeKicker"),
+    welcomeLine1: $("welcomeLine1"),
+    welcomeLine2: $("welcomeLine2"),
+
+    messagesWrap: $("messagesWrap"),
+    messages: $("messages"),
+    scrollBottomBtn: $("scrollBottomBtn"),
+
+    modeCollegeBtn: $("modeCollegeBtn"),
+    modePersonalBtn: $("modePersonalBtn"),
+    status: $("status"),
+
+    plusBtn: $("plusBtn"),
+    plusPopover: $("plusPopover"),
+    plusVoiceBtn: $("plusVoiceBtn"),
+    plusVoiceLabel: $("plusVoiceLabel"),
+    plusNewChatBtn: $("plusNewChatBtn"),
+    plusNewChatLabel: $("plusNewChatLabel"),
+    plusAiBtn: $("plusAiBtn"),
+    plusAiLabel: $("plusAiLabel"),
+
+    composer: $("composer"),
+    input: $("input"),
+    modeCycleBtn: $("modeCycleBtn"),
+    micBtn: $("micBtn"),
+    sendBtn: $("sendBtn"),
+    voiceChatBtn: $("voiceChatBtn"),
+
+    closeDrawerBtn: $("closeDrawerBtn"),
+    drawerScrim: $("drawerScrim"),
+    brandSub: $("brandSub"),
+    newChatBtn: $("newChatBtn"),
+    newChatLabel: $("newChatLabel"),
+    historyTitle: $("historyTitle"),
+    historyList: $("historyList"),
+    drawerVoiceBtn: $("drawerVoiceBtn"),
+    talkWithLabel: $("talkWithLabel"),
+    drawerAiBtn: $("drawerAiBtn"),
+    drawerAiDot: $("drawerAiDot"),
+    drawerAiText: $("drawerAiText"),
+
+    voiceOverlay: $("voiceOverlay"),
+    voiceBackBtn: $("voiceBackBtn"),
+    voiceModeBadge: $("voiceModeBadge"),
+    voiceMuteBtn: $("voiceMuteBtn"),
+    cloudOrb: $("cloudOrb"),
+    voiceStateText: $("voiceStateText"),
+    voiceTranscript: $("voiceTranscript"),
+    voiceReplyPreview: $("voiceReplyPreview"),
+    voiceTypeForm: $("voiceTypeForm"),
+    voiceTypeInput: $("voiceTypeInput"),
+    voiceEndBtn: $("voiceEndBtn"),
+
+    aiModal: $("aiModal"),
+    aiCloseBtn: $("aiCloseBtn"),
+    aiCancelBtn: $("aiCancelBtn"),
+    aiKeyForm: $("aiKeyForm"),
+    aiKeyInput: $("aiKeyInput"),
+    aiKeyMeta: $("aiKeyMeta"),
+    aiFeedback: $("aiFeedback"),
+    aiSaveBtn: $("aiSaveBtn"),
+    aiRemoveBtn: $("aiRemoveBtn")
   };
 
+  // ------------------------------------------------------------ state
   const state = {
     clientId: localStorage.getItem("clientId") || (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()),
     sessionId: localStorage.getItem("sessionId") || null,
     lang: localStorage.getItem("lang") || "en",
+    theme: localStorage.getItem("theme") === "paper" ? "paper" : "slate",
     mode: localStorage.getItem("mode") === "personal" ? "personal" : "college",
     speak: localStorage.getItem("speak") === "1",
     aiConfigured: false,
@@ -140,7 +245,85 @@
 
   const t = (key) => UI[state.lang][key] || UI.en[key];
 
-  // ------------------------------------------------------------ helpers
+  function applyThemeUI() {
+    const isPaper = state.theme === "paper";
+    document.documentElement.dataset.theme = state.theme;
+    if (el.themeColorMeta) el.themeColorMeta.content = isPaper ? "#f7f6f0" : "#181c23";
+    if (el.themeBtnLabel) el.themeBtnLabel.textContent = isPaper ? "Paper & Olive" : "Slate & Ice";
+    if (el.themeChipLabel) el.themeChipLabel.textContent = isPaper ? "Paper" : "Slate";
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === "paper" ? "slate" : "paper";
+    localStorage.setItem("theme", state.theme);
+    applyThemeUI();
+  }
+
+  // ------------------------------------------------------------ 3D Fibonacci Particle Orb
+  function initOrb() {
+    const canvas = el.orbCanvas;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const size = 230;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = size * dpr;
+    canvas.height = size * dpr;
+    ctx.scale(dpr, dpr);
+
+    const pts = [];
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const count = 2600;
+    for (let i = 0; i < count; i++) {
+      const y = 1 - (i / (count - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const theta = goldenAngle * i;
+      pts.push([Math.cos(theta) * r, y, Math.sin(theta) * r]);
+    }
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rafId = 0;
+
+    function draw(ms) {
+      const sec = reducedMotion ? 0 : ms / 1000;
+      ctx.clearRect(0, 0, size, size);
+      ctx.globalCompositeOperation = "source-over";
+      const isPaper = state.theme === "paper";
+
+      const radius = size * 0.36;
+      const cx = size / 2;
+      const cy = size / 2;
+      const rot = sec * 0.35;
+      const cosR = Math.cos(rot);
+      const sinR = Math.sin(rot);
+
+      for (let i = 0; i < pts.length; i++) {
+        const [x, y, z] = pts[i];
+        const rx = x * cosR - z * sinR;
+        const rz = x * sinR + z * cosR;
+        const disp = 1 + (0.16 * Math.sin(4 * Math.atan2(z, x) + sec * 1.2) * Math.pow(1 - y * y, 1.2) + 0.08 * Math.sin(3 * y + sec * 1.7));
+        const px = cx + rx * radius * disp;
+        const py = cy + y * radius * disp * 0.92;
+        const depth = (rz + 1) / 2;
+        const alpha = (isPaper ? 0.22 : 0.18) + (isPaper ? 0.68 : 0.72) * depth;
+        const dotSize = 0.65 + 0.95 * depth;
+        ctx.fillStyle = isPaper
+          ? `rgba(83, 100, 68, ${alpha})`
+          : `rgba(175, 198, 228, ${alpha})`;
+        ctx.fillRect(px, py, dotSize, dotSize);
+      }
+
+      if (!reducedMotion) {
+        rafId = requestAnimationFrame(draw);
+      }
+    }
+
+    rafId = requestAnimationFrame(draw);
+    window.addEventListener("beforeunload", () => cancelAnimationFrame(rafId));
+  }
+
+  // ------------------------------------------------------------ API & helpers
   async function api(path, options) {
     const opts = Object.assign({}, options);
     opts.headers = Object.assign({ "X-Client-Id": state.clientId }, opts.headers || {});
@@ -161,7 +344,48 @@
     return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
   }
 
-  function scrollDown() { el.messages.scrollTop = el.messages.scrollHeight; }
+  function scrollDown() {
+    el.messages.scrollTop = el.messages.scrollHeight;
+    updateScrollBtn();
+  }
+
+  function updateScrollBtn() {
+    if (el.messagesWrap.hidden) {
+      el.scrollBottomBtn.hidden = true;
+      return;
+    }
+    const dist = el.messages.scrollHeight - el.messages.scrollTop - el.messages.clientHeight;
+    el.scrollBottomBtn.hidden = dist < 80;
+  }
+
+  function autoResizeInput() {
+    el.input.style.height = "auto";
+    el.input.style.height = Math.min(el.input.scrollHeight, 120) + "px";
+    syncComposerActionBtn();
+  }
+
+  function syncComposerActionBtn() {
+    const hasText = el.input.value.trim().length > 0;
+    const showSend = hasText || state.busy;
+    el.sendBtn.hidden = !showSend;
+    el.voiceChatBtn.hidden = showSend;
+  }
+
+  function closePopovers() {
+    el.settingsPopover.classList.remove("is-open");
+    el.settingsBtn.setAttribute("aria-expanded", "false");
+    el.plusPopover.hidden = true;
+    el.plusBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function openDrawer() {
+    closePopovers();
+    el.app.classList.add("drawer-open");
+  }
+
+  function closeDrawer() {
+    el.app.classList.remove("drawer-open");
+  }
 
   // ------------------------------------------------------------ safe markdown rendering
   function appendInlineFormatted(parent, text) {
@@ -191,15 +415,16 @@
         blocks.forEach((block) => {
           const lines = block.split("\n").filter((l) => l.trim() !== "");
           if (!lines.length) return;
-          const isList = lines.every((l) => /^[-*]\s+/.test(l.trim()));
-          if (isList) {
-            const ul = document.createElement("ul");
+          const isUl = lines.every((l) => /^[-*]\s+/.test(l.trim()));
+          const isOl = !isUl && lines.every((l) => /^\d+\.\s+/.test(l.trim()));
+          if (isUl || isOl) {
+            const listEl = document.createElement(isOl ? "ol" : "ul");
             lines.forEach((l) => {
               const li = document.createElement("li");
-              appendInlineFormatted(li, l.trim().replace(/^[-*]\s+/, ""));
-              ul.appendChild(li);
+              appendInlineFormatted(li, l.trim().replace(isOl ? /^\d+\.\s+/ : /^[-*]\s+/, ""));
+              listEl.appendChild(li);
             });
-            bubble.appendChild(ul);
+            bubble.appendChild(listEl);
           } else {
             const p = document.createElement("p");
             lines.forEach((l, idx) => {
@@ -220,58 +445,137 @@
     }
   }
 
-  // ------------------------------------------------------------ rendering
+  // ------------------------------------------------------------ rendering & state sync
   function applyModeUI() {
     el.modeCollegeBtn.setAttribute("aria-pressed", state.mode === "college" ? "true" : "false");
     el.modePersonalBtn.setAttribute("aria-pressed", state.mode === "personal" ? "true" : "false");
     el.input.placeholder = state.mode === "personal" ? t("placeholderPersonal") : t("placeholderCollege");
+    el.modeStatusLabel.textContent = state.busy
+      ? t("thinking")
+      : (state.mode === "personal" ? t("modeStatusPersonal") : t("modeStatusCollege"));
+    el.statusDot.classList.toggle("thinking", state.busy);
+    el.voiceModeBadge.textContent = state.mode === "personal" ? t("modeStatusPersonal") : t("modeStatusCollege");
+    updateWelcomeText();
   }
 
   function applyAIStatusUI() {
-    el.aiDot.classList.toggle("ready", state.aiConfigured);
-    el.aiStatusText.textContent = state.aiConfigured ? t("aiConnected") : t("aiNotSet");
-    el.aiKeyMeta.textContent = state.aiConfigured
+    const ready = state.aiConfigured;
+    el.aiDot.classList.toggle("ready", ready);
+    el.drawerAiDot.classList.toggle("ready", ready);
+    el.aiCornerDot.classList.toggle("ready", ready);
+    const label = ready ? t("aiConnected") : t("aiNotSet");
+    el.aiStatusText.textContent = label;
+    el.drawerAiText.textContent = label;
+    el.aiKeyMeta.textContent = ready
       ? `Active key: ${state.maskedKey} (${state.modelName || "gemini-2.5-flash"})`
       : "No key configured yet. College FAQ works without a key.";
-    el.aiRemoveBtn.hidden = !state.aiConfigured;
+    el.aiRemoveBtn.hidden = !ready;
+  }
+
+  function updateWelcomeText() {
+    el.welcomeKicker.textContent = t("welcomeKicker");
+    el.welcomeLine1.textContent = state.mode === "personal" ? t("welcomePersonalL1") : t("welcomeCollegeL1");
+    el.welcomeLine2.textContent = state.mode === "personal" ? t("welcomePersonalL2") : t("welcomeCollegeL2");
   }
 
   function applyLanguageText() {
     document.documentElement.lang = state.lang;
+    el.langChipBtn.textContent = state.lang.toUpperCase();
     el.brandSub.textContent = t("sub");
-    el.newChat.textContent = t("newChat");
+    el.newChatLabel.textContent = t("newChat");
     el.historyTitle.textContent = t("history");
     el.langLabel.textContent = t("language");
     el.modeCollegeBtn.textContent = t("modeCollege");
     el.modePersonalBtn.textContent = t("modePersonal");
-    el.send.textContent = t("send");
-    el.clearBtn.textContent = t("clear");
-    el.downloadBtn.textContent = t("download");
-    el.mic.setAttribute("aria-label", t("listening"));
+    el.clearBtnLabel.textContent = t("clear");
+    el.downloadBtnLabel.textContent = t("download");
+    el.talkWithLabel.textContent = t("talkWith");
+    el.plusVoiceLabel.textContent = t("startVoice");
+    el.plusNewChatLabel.textContent = t("newChat");
+    el.plusAiLabel.textContent = t("aiSetup");
+    el.micBtn.setAttribute("aria-label", t("listening"));
     applyModeUI();
     applyAIStatusUI();
     updateSpeakButton();
   }
 
   function updateSpeakButton() {
-    el.speakBtn.textContent = state.speak ? t("speakOn") : t("speakOff");
+    el.speakBtnLabel.textContent = state.speak ? t("speakOn") : t("speakOff");
     el.speakBtn.setAttribute("aria-pressed", state.speak ? "true" : "false");
   }
 
-  function addMessage(role, text, time) {
+  function setChatSurface(hasMessages) {
+    el.welcomeStage.hidden = hasMessages;
+    el.messagesWrap.hidden = !hasMessages;
+    if (!hasMessages) el.scrollBottomBtn.hidden = true;
+  }
+
+  function addMessage(role, text, time, isTyping) {
+    setChatSurface(true);
     const wrap = document.createElement("div");
     wrap.className = "msg " + role;
-    const bubble = document.createElement("div");
-    bubble.className = "bubble";
-    if (role === "bot") {
-      renderBotText(bubble, text);
-    } else {
+
+    if (role === "user") {
+      const label = document.createElement("div");
+      label.className = "msg-micro-label";
+      label.textContent = t("yourQuestion");
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
       bubble.textContent = text;
+
+      const stamp = document.createElement("div");
+      stamp.className = "time";
+      stamp.textContent = nowLabel(time);
+
+      wrap.append(label, bubble, stamp);
+    } else {
+      const head = document.createElement("div");
+      head.className = "bot-head";
+      head.innerHTML = `<span class="bot-avatar">${STAR_SVG}</span><div><div class="bot-name">CampusAI</div><div class="bot-sub">${t("answerLabel")}</div></div>`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+
+      if (isTyping) {
+        const shimmer = document.createElement("div");
+        shimmer.className = "typing-shimmer";
+        shimmer.textContent = t("thinkingBubble");
+        bubble.appendChild(shimmer);
+        wrap.append(head, bubble);
+      } else {
+        renderBotText(bubble, text);
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "msg-action-btn";
+        copyBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>${t("copy")}</span>`;
+        copyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard?.writeText(text);
+            const span = copyBtn.querySelector("span");
+            if (span) span.textContent = t("copied");
+            setTimeout(() => { if (span) span.textContent = t("copy"); }, 1400);
+          } catch (e) { /* clipboard optional */ }
+        });
+
+        const readBtn = document.createElement("button");
+        readBtn.type = "button";
+        readBtn.className = "msg-action-btn";
+        readBtn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg><span>${t("readAloud")}</span>`;
+        readBtn.addEventListener("click", () => speakImmediate(text));
+
+        const stamp = document.createElement("span");
+        stamp.className = "time";
+        stamp.textContent = nowLabel(time);
+
+        actions.append(copyBtn, readBtn, stamp);
+        wrap.append(head, bubble, actions);
+      }
     }
-    const stamp = document.createElement("div");
-    stamp.className = "time";
-    stamp.textContent = nowLabel(time);
-    wrap.append(bubble, stamp);
+
     el.messages.appendChild(wrap);
     scrollDown();
     return wrap;
@@ -279,30 +583,8 @@
 
   function showWelcome() {
     el.messages.innerHTML = "";
-    const box = document.createElement("div");
-    box.className = "welcome";
-    const h = document.createElement("h2");
-    h.textContent = state.mode === "personal" ? t("welcomePersonalTitle") : t("welcomeCollegeTitle");
-    const p = document.createElement("p");
-    p.textContent = state.mode === "personal" ? t("welcomePersonalText") : t("welcomeCollegeText");
-    box.append(h, p);
-    el.messages.appendChild(box);
-  }
-
-  async function loadChips() {
-    el.chips.innerHTML = "";
-    try {
-      const res = await api("/api/suggestions?lang=" + state.lang + "&mode=" + state.mode);
-      const items = await res.json();
-      items.forEach((s) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "chip";
-        b.textContent = s.label;
-        b.addEventListener("click", () => sendMessage(s.label, s.hint_en));
-        el.chips.appendChild(b);
-      });
-    } catch (e) { /* chips are optional */ }
+    updateWelcomeText();
+    setChatSurface(false);
   }
 
   function renderHistory() {
@@ -332,7 +614,10 @@
       pill.textContent = m === "personal" ? t("modePersonal") : t("modeCollege");
 
       open.append(titleSpan, pill);
-      open.addEventListener("click", () => { openSession(s.id); el.app.classList.remove("menu-open"); });
+      open.addEventListener("click", () => {
+        openSession(s.id);
+        closeDrawer();
+      });
 
       const del = document.createElement("button");
       del.type = "button";
@@ -393,10 +678,11 @@
     state.sessionId = id;
     localStorage.setItem("sessionId", id);
     el.messages.innerHTML = "";
-    if (!msgs.length) showWelcome();
-    msgs.forEach((m) => addMessage(m.role, m.text, m.created_at));
-    el.chips.style.display = msgs.length ? "none" : "";
-    await loadChips();
+    if (!msgs.length) {
+      showWelcome();
+    } else {
+      msgs.forEach((m) => addMessage(m.role, m.text, m.created_at));
+    }
     setStatus("");
     await refreshSessions();
   }
@@ -406,8 +692,6 @@
     if (empty) { await openSession(empty.id); return; }
     await createSession();
     showWelcome();
-    el.chips.style.display = "";
-    await loadChips();
     await refreshSessions();
   }
 
@@ -430,10 +714,6 @@
         body: { mode: state.mode }
       });
     }
-    if (el.messages.querySelector(".welcome")) {
-      showWelcome();
-    }
-    await loadChips();
     await refreshSessions();
   }
 
@@ -451,27 +731,29 @@
   }
 
   // ------------------------------------------------------------ chatting
-  async function sendMessage(text, hintEn) {
+  async function sendMessage(text, hintEn, opts = {}) {
     text = (text || "").trim();
-    if (!text || state.busy) return;
+    if (!text || state.busy) return null;
     if (state.mode === "personal" && !state.aiConfigured) {
       setStatus(t("aiNeedKeyPersonal"), true);
-      openAIModal();
-      return;
+      if (!opts.skipModal) openAIModal();
+      return null;
     }
 
     state.busy = true;
-    el.send.disabled = true;
+    el.sendBtn.disabled = true;
+    applyModeUI();
+    syncComposerActionBtn();
     setStatus("");
 
     if (!state.sessionId) await createSession();
-    el.messages.querySelector(".welcome")?.remove();
-    el.chips.style.display = "none";
     addMessage("user", text);
-    el.input.value = "";
+    if (!opts.keepInput) {
+      el.input.value = "";
+      autoResizeInput();
+    }
 
-    const typing = addMessage("bot", t("thinking"));
-    typing.classList.add("typing");
+    const typing = addMessage("bot", "", null, true);
 
     try {
       const res = await api("/api/chat", {
@@ -487,35 +769,43 @@
       const data = await res.json();
       typing.remove();
       if (!res.ok) {
-        setStatus(data.error || t("serverError"), true);
+        const errMsg = data.error || t("serverError");
+        setStatus(errMsg, true);
+        if (!el.messages.children.length) showWelcome();
+        return null;
       } else {
         addMessage("bot", data.reply);
-        speakText(data.reply);
+        if (!opts.silentSpeak) speakText(data.reply);
         await refreshSessions();
+        return data.reply;
       }
     } catch (e) {
       typing.remove();
       setStatus(t("serverError"), true);
+      if (!el.messages.children.length) showWelcome();
+      return null;
     } finally {
       state.busy = false;
-      el.send.disabled = false;
-      el.input.focus();
+      el.sendBtn.disabled = false;
+      applyModeUI();
+      syncComposerActionBtn();
     }
   }
 
   // ------------------------------------------------------------ clear + download
   async function clearChat() {
+    closePopovers();
     if (!state.sessionId) return;
     if (!window.confirm(t("confirmClear"))) return;
     await api("/api/sessions/" + state.sessionId + "/clear", { method: "POST" });
     showWelcome();
-    el.chips.style.display = "";
     stopSpeaking();
     setStatus(t("cleared"));
     await refreshSessions();
   }
 
   async function downloadChat() {
+    closePopovers();
     if (!state.sessionId) return;
     try {
       const res = await api("/api/sessions/" + state.sessionId + "/download");
@@ -537,16 +827,20 @@
 
   // ------------------------------------------------------------ AI key modal
   function openAIModal() {
+    closePopovers();
+    closeDrawer();
     el.aiFeedback.textContent = "";
     el.aiFeedback.className = "modal-feedback";
     el.aiKeyInput.value = "";
     applyAIStatusUI();
     el.aiModal.hidden = false;
+    el.app.classList.add("modal-open");
     el.aiKeyInput.focus();
   }
 
   function closeAIModal() {
     el.aiModal.hidden = true;
+    el.app.classList.remove("modal-open");
   }
 
   async function saveAIKey(key) {
@@ -579,18 +873,49 @@
     }
   }
 
-  // ------------------------------------------------------------ voice input
+  // ------------------------------------------------------------ speech helpers
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recognition = null;
   let listening = false;
 
   function speechLocale() {
-    return el.langSelect.selectedOptions[0].dataset.speech || "en-IN";
+    return el.langSelect.selectedOptions[0]?.dataset.speech || "en-IN";
   }
 
+  function stripMarkdownForSpeech(text) {
+    return String(text || "")
+      .replace(/```[\s\S]*?```/g, " code block ")
+      .replace(/[`*_#]/g, "");
+  }
+
+  function speakImmediate(text, onDone) {
+    if (!("speechSynthesis" in window)) {
+      if (onDone) onDone();
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(stripMarkdownForSpeech(text));
+    u.lang = speechLocale();
+    if (onDone) {
+      u.onend = onDone;
+      u.onerror = onDone;
+    }
+    window.speechSynthesis.speak(u);
+  }
+
+  function speakText(text) {
+    if (!state.speak) return;
+    speakImmediate(text);
+  }
+
+  function stopSpeaking() {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  }
+
+  // ------------------------------------------------------------ inline dictation mic
   function stopListening() {
     listening = false;
-    el.mic.setAttribute("aria-pressed", "false");
+    el.micBtn.setAttribute("aria-pressed", "false");
   }
 
   function toggleMic() {
@@ -605,16 +930,18 @@
 
     recognition.onstart = () => {
       listening = true;
-      el.mic.setAttribute("aria-pressed", "true");
+      el.micBtn.setAttribute("aria-pressed", "true");
       setStatus(t("listening"));
     };
     recognition.onresult = (event) => {
       let interim = "";
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const piece = event.results[i][0].transcript;
-        if (event.results[i].isFinal) finalText += piece; else interim += piece;
+        if (event.results[i].isFinal) finalText += piece;
+        else interim += piece;
       }
       el.input.value = (finalText + interim).trim();
+      autoResizeInput();
     };
     recognition.onerror = (event) => {
       const map = {
@@ -633,36 +960,226 @@
     try { recognition.start(); } catch (e) { stopListening(); }
   }
 
-  // ------------------------------------------------------------ read replies aloud
-  function stripMarkdownForSpeech(text) {
-    return String(text || "")
-      .replace(/```[\s\S]*?```/g, " code block ")
-      .replace(/[`*_#]/g, "");
+  // ------------------------------------------------------------ Full-Screen Voice Chat Studio
+  const voice = {
+    open: false,
+    muted: false,
+    rec: null,
+    phase: "idle"
+  };
+
+  function setVoicePhase(phase, transcriptText, replyText) {
+    voice.phase = phase;
+    const live = phase === "listening" || phase === "speaking";
+    el.cloudOrb.classList.toggle("live", live);
+
+    const statusMap = {
+      listening: t("listening"),
+      thinking: t("thinking"),
+      speaking: t("speaking"),
+      muted: t("voiceMuted"),
+      unsupported: t("noVoice"),
+      denied: t("micDenied"),
+      idle: ""
+    };
+    el.voiceStateText.textContent = statusMap[phase] ?? "";
+    if (transcriptText !== undefined) {
+      el.voiceTranscript.textContent = transcriptText ? `“${transcriptText}”` : "";
+    }
+    if (replyText !== undefined) {
+      el.voiceReplyPreview.textContent = replyText ? stripMarkdownForSpeech(replyText) : "";
+    }
   }
 
-  function speakText(text) {
-    if (!state.speak || !("speechSynthesis" in window)) return;
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(stripMarkdownForSpeech(text));
-    u.lang = speechLocale();
-    window.speechSynthesis.speak(u);
+  function startVoiceLoop() {
+    if (!voice.open) return;
+    if (voice.muted) { setVoicePhase("muted"); return; }
+    if (!SpeechRecognition) { setVoicePhase("unsupported"); return; }
+
+    if (voice.rec) { try { voice.rec.abort(); } catch (e) { /* ignore */ } }
+    const rec = new SpeechRecognition();
+    rec.lang = speechLocale();
+    rec.interimResults = true;
+    rec.continuous = false;
+    let finalText = "";
+
+    rec.onresult = (event) => {
+      let interim = "";
+      for (let i = 0; i < event.results.length; i++) {
+        const piece = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += piece;
+        else interim += piece;
+      }
+      setVoicePhase("listening", (finalText + interim).trim());
+    };
+
+    rec.onerror = (event) => {
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        setVoicePhase("denied");
+      }
+    };
+
+    rec.onend = () => {
+      voice.rec = null;
+      if (!voice.open) return;
+      if (voice.muted) { setVoicePhase("muted"); return; }
+      const spoken = finalText.trim();
+      if (spoken) {
+        handleVoicePrompt(spoken);
+      } else if (voice.phase !== "denied") {
+        setTimeout(() => { if (voice.open && !voice.muted) startVoiceLoop(); }, 220);
+      }
+    };
+
+    voice.rec = rec;
+    setVoicePhase("listening", "");
+    try { rec.start(); } catch (e) { setVoicePhase("idle"); }
   }
 
-  function stopSpeaking() {
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  async function handleVoicePrompt(promptText) {
+    if (!voice.open) return;
+    setVoicePhase("thinking", promptText, "");
+    const reply = await sendMessage(promptText, "", { silentSpeak: true, keepInput: true, skipModal: true });
+    if (!voice.open) return;
+    if (!reply) {
+      const errMsg = state.mode === "personal" && !state.aiConfigured ? t("aiNeedKeyPersonal") : t("serverError");
+      setVoicePhase("idle", promptText, errMsg);
+      return;
+    }
+    setVoicePhase("speaking", promptText, reply);
+    speakImmediate(reply, () => {
+      if (voice.open && !voice.muted) startVoiceLoop();
+      else if (voice.open) setVoicePhase("muted");
+    });
+  }
+
+  function openVoiceStudio() {
+    closePopovers();
+    closeDrawer();
+    if (listening && recognition) recognition.stop();
+    voice.open = true;
+    voice.muted = false;
+    el.voiceMuteBtn.setAttribute("aria-pressed", "false");
+    el.voiceOverlay.hidden = false;
+    setVoicePhase("listening", "", "");
+    startVoiceLoop();
+  }
+
+  function closeVoiceStudio() {
+    voice.open = false;
+    if (voice.rec) { try { voice.rec.abort(); } catch (e) { /* ignore */ } voice.rec = null; }
+    stopSpeaking();
+    el.voiceOverlay.hidden = true;
+    setVoicePhase("idle", "", "");
   }
 
   // ------------------------------------------------------------ events
-  el.composer.addEventListener("submit", (e) => { e.preventDefault(); sendMessage(el.input.value); });
-  el.newChat.addEventListener("click", async () => { await startFreshChat(); el.app.classList.remove("menu-open"); });
-  el.clearBtn.addEventListener("click", clearChat);
-  el.downloadBtn.addEventListener("click", downloadChat);
-  el.mic.addEventListener("click", toggleMic);
-  el.menuBtn.addEventListener("click", () => el.app.classList.toggle("menu-open"));
+  el.input.addEventListener("input", autoResizeInput);
+  el.input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (el.input.value.trim()) sendMessage(el.input.value);
+    }
+  });
+
+  el.composer.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (el.input.value.trim()) sendMessage(el.input.value);
+  });
+
+  el.messages.addEventListener("scroll", updateScrollBtn);
+  el.scrollBottomBtn.addEventListener("click", scrollDown);
+
+  el.menuBtn.addEventListener("click", openDrawer);
+  el.closeDrawerBtn.addEventListener("click", closeDrawer);
+  el.drawerScrim.addEventListener("click", closeDrawer);
+
+  el.brandPillBtn.addEventListener("click", () => startFreshChat());
+  el.newChatBtn.addEventListener("click", async () => { await startFreshChat(); closeDrawer(); });
+
   el.modeCollegeBtn.addEventListener("click", () => switchMode("college"));
   el.modePersonalBtn.addEventListener("click", () => switchMode("personal"));
+  el.modeCycleBtn.addEventListener("click", () => switchMode(state.mode === "college" ? "personal" : "college"));
+
+  el.langChipBtn.addEventListener("click", () => {
+    const opts = Array.from(el.langSelect.options).map((o) => o.value);
+    const next = opts[(opts.indexOf(state.lang) + 1) % opts.length];
+    el.langSelect.value = next;
+    el.langSelect.dispatchEvent(new Event("change"));
+  });
+  el.langChipBtn.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      el.langChipBtn.click();
+    }
+  });
+
+  el.settingsBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = !el.settingsPopover.classList.contains("is-open");
+    closePopovers();
+    if (opening) {
+      el.settingsPopover.classList.add("is-open");
+      el.settingsBtn.setAttribute("aria-expanded", "true");
+    }
+  });
+
+  el.plusBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const opening = el.plusPopover.hidden;
+    closePopovers();
+    if (opening) {
+      el.plusPopover.hidden = false;
+      el.plusBtn.setAttribute("aria-expanded", "true");
+    }
+  });
+
+  el.settingsPopover.addEventListener("click", (e) => e.stopPropagation());
+  el.plusPopover.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", closePopovers);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closePopovers();
+      closeDrawer();
+      if (!el.aiModal.hidden) closeAIModal();
+    }
+  });
+
+  el.plusVoiceBtn.addEventListener("click", openVoiceStudio);
+  el.plusNewChatBtn.addEventListener("click", async () => { closePopovers(); await startFreshChat(); });
+  el.plusAiBtn.addEventListener("click", openAIModal);
+
+  el.clearBtn.addEventListener("click", clearChat);
+  el.downloadBtn.addEventListener("click", downloadChat);
+  el.micBtn.addEventListener("click", toggleMic);
+  el.voiceChatBtn.addEventListener("click", openVoiceStudio);
+  el.drawerVoiceBtn.addEventListener("click", openVoiceStudio);
+
+  el.voiceBackBtn.addEventListener("click", closeVoiceStudio);
+  el.voiceEndBtn.addEventListener("click", closeVoiceStudio);
+  el.voiceMuteBtn.addEventListener("click", () => {
+    voice.muted = !voice.muted;
+    el.voiceMuteBtn.setAttribute("aria-pressed", voice.muted ? "true" : "false");
+    if (voice.muted) {
+      if (voice.rec) { try { voice.rec.abort(); } catch (e) { /* ignore */ } }
+      stopSpeaking();
+      setVoicePhase("muted");
+    } else {
+      startVoiceLoop();
+    }
+  });
+  el.voiceTypeForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const msg = el.voiceTypeInput.value.trim();
+    if (!msg) return;
+    el.voiceTypeInput.value = "";
+    if (voice.rec) { try { voice.rec.abort(); } catch (err) { /* ignore */ } }
+    stopSpeaking();
+    handleVoicePrompt(msg);
+  });
 
   el.aiSetupBtn.addEventListener("click", openAIModal);
+  el.drawerAiBtn.addEventListener("click", openAIModal);
   el.aiCloseBtn.addEventListener("click", closeAIModal);
   el.aiCancelBtn.addEventListener("click", closeAIModal);
   el.aiModal.addEventListener("click", (e) => { if (e.target === el.aiModal) closeAIModal(); });
@@ -678,6 +1195,9 @@
   });
   el.aiRemoveBtn.addEventListener("click", () => saveAIKey(""));
 
+  el.themeBtn.addEventListener("click", toggleTheme);
+  el.themeChipBtn.addEventListener("click", toggleTheme);
+
   el.speakBtn.addEventListener("click", () => {
     state.speak = !state.speak;
     localStorage.setItem("speak", state.speak ? "1" : "0");
@@ -691,18 +1211,18 @@
     if (listening && recognition) recognition.stop();
     applyLanguageText();
     renderHistory();
-    await loadChips();
-    if (el.messages.querySelector(".welcome")) showWelcome();
     await refreshSessions();
   });
 
   // ------------------------------------------------------------ start
   (async function init() {
+    applyThemeUI();
+    initOrb();
     el.langSelect.value = state.lang;
     applyLanguageText();
+    syncComposerActionBtn();
     await refreshConfig();
     showWelcome();
-    await loadChips();
     await refreshSessions();
 
     const known = state.sessions.find((s) => s.id === state.sessionId);
