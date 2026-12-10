@@ -11,7 +11,9 @@
   // ------------------------------------------------------------ UI text in every language
   const UI = {
     en: {
-      sub: "Student & Personal Assistant", newChat: "New chat", history: "Recent", noHistory: "Your conversations will appear here.",
+      sub: "Student & Personal Assistant", newChat: "New chat",
+      historyCollege: "College Recent", historyPersonal: "Personal Recent",
+      noCollegeHistory: "No college chats yet.", noPersonalHistory: "No personal chats yet.",
       language: "Language", modeCollege: "College", modePersonal: "Personal",
       modeStatusCollege: "College Assistant", modeStatusPersonal: "Personal Assistant",
       placeholderCollege: "Ask CampusAI", placeholderPersonal: "Ask Personal AI",
@@ -25,7 +27,7 @@
       thinkingBubble: "Thinking through your question…",
       yourQuestion: "Your question", answerLabel: "Answer",
       copy: "Copy", copied: "Copied", readAloud: "Read aloud",
-      talkWith: "Talk with CampusAI", startVoice: "Start voice studio", aiSetup: "Gemini AI Setup",
+      talkWith: "Talk with CampusAI", startVoice: "Start voice studio",
       hintCollege: "College FAQ", hintPersonal: "Personal AI",
       confirmClear: "Clear all messages in this chat?", cleared: "Chat cleared.",
       emptyDownload: "This chat is empty, so there is nothing to download.", downloaded: "Transcript downloaded.",
@@ -35,12 +37,12 @@
       voiceLang: "Browser cannot recognise speech in this language. Try typing instead.",
       voiceError: "Voice input failed. Check your connection and try again.",
       serverError: "Could not reach the server. Make sure the app is running.", newTitle: "CampusAI",
-      deleteChat: "Delete this chat", confirmDelete: "Delete this chat permanently?",
-      aiConnected: "Gemini AI: Connected", aiNotSet: "AI Setup: Add Key",
-      aiNeedKeyPersonal: "Add your Gemini API key in AI Setup to use Personal mode."
+      deleteChat: "Delete this chat", confirmDelete: "Delete this chat permanently?"
     },
     kn: {
-      sub: "ವಿದ್ಯಾರ್ಥಿ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯಕ", newChat: "ಹೊಸ ಚಾಟ್", history: "ಇತ್ತೀಚಿನದು", noHistory: "ಇನ್ನೂ ಚಾಟ್‌ಗಳಿಲ್ಲ",
+      sub: "ವಿದ್ಯಾರ್ಥಿ ಮತ್ತು ವೈಯಕ್ತಿಕ ಸಹಾಯಕ", newChat: "ಹೊಸ ಚಾಟ್",
+      historyCollege: "ಕಾಲೇಜು ಇತ್ತೀಚಿನದು", historyPersonal: "ವೈಯಕ್ತಿಕ ಇತ್ತೀಚಿನದು",
+      noCollegeHistory: "ಇನ್ನೂ ಕಾಲೇಜು ಚಾಟ್‌ಗಳಿಲ್ಲ", noPersonalHistory: "ಇನ್ನೂ ವೈಯಕ್ತಿಕ ಚಾಟ್‌ಗಳಿಲ್ಲ",
       language: "ಭಾಷೆ", modeCollege: "ಕಾಲೇಜು", modePersonal: "ವೈಯಕ್ತಿಕ",
       modeStatusCollege: "ಕಾಲೇಜು ಸಹಾಯಕ", modeStatusPersonal: "ವೈಯಕ್ತಿಕ ಸಹಾಯಕ",
       placeholderCollege: "CampusAI ಅನ್ನು ಕೇಳಿ", placeholderPersonal: "ವೈಯಕ್ತಿಕ AI ಅನ್ನು ಕೇಳಿ",
@@ -54,7 +56,7 @@
       thinkingBubble: "ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಹುಡುಕುತ್ತಿದ್ದೇನೆ…",
       yourQuestion: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ", answerLabel: "ಉತ್ತರ",
       copy: "ಕಾಪಿ", copied: "ಕಾಪಿ ಆಯಿತು", readAloud: "ಓದಿ ಹೇಳು",
-      talkWith: "CampusAI ಜೊತೆ ಮಾತನಾಡಿ", startVoice: "ವಾಯ್ಸ್ ಸ್ಟುಡಿಯೋ ಪ್ರಾರಂಭಿಸಿ", aiSetup: "Gemini AI ಸೆಟಪ್",
+      talkWith: "CampusAI ಜೊತೆ ಮಾತನಾಡಿ", startVoice: "ವಾಯ್ಸ್ ಸ್ಟುಡಿಯೋ ಪ್ರಾರಂಭಿಸಿ",
       hintCollege: "ಕಾಲೇಜು FAQ", hintPersonal: "ವೈಯಕ್ತಿಕ AI",
       confirmClear: "ಈ ಚಾಟ್‌ನ ಎಲ್ಲಾ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಬೇಕೆ?", cleared: "ಚಾಟ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",
       emptyDownload: "ಈ ಚಾಟ್ ಖಾಲಿಯಾಗಿದೆ, ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಏನೂ ಇಲ್ಲ.", downloaded: "ಚಾಟ್ ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ.",
@@ -64,12 +66,12 @@
       voiceLang: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಗುರುತಿಸಲಾಗುತ್ತಿಲ್ಲ.",
       voiceError: "ಧ್ವನಿ ಇನ್‌ಪುಟ್ ವಿಫಲವಾಯಿತು.",
       serverError: "ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ.", newTitle: "CampusAI",
-      deleteChat: "ಈ ಚಾಟ್ ಅಳಿಸಿ", confirmDelete: "ಈ ಚಾಟ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೆ?",
-      aiConnected: "Gemini AI: ಸಂಪರ್ಕಿತ", aiNotSet: "AI ಸೆಟಪ್: ಕೀ ಸೇರಿಸಿ",
-      aiNeedKeyPersonal: "ವೈಯಕ್ತಿಕ ಮೋಡ್‌ಗಾಗಿ 'AI ಸೆಟಪ್' ನಲ್ಲಿ Gemini API ಕೀ ಸೇರಿಸಿ."
+      deleteChat: "ಈ ಚಾಟ್ ಅಳಿಸಿ", confirmDelete: "ಈ ಚಾಟ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೆ?"
     },
     hi: {
-      sub: "छात्र एवं व्यक्तिगत सहायक", newChat: "नई चैट", history: "हाल की चैट", noHistory: "अभी कोई चैट नहीं",
+      sub: "छात्र एवं व्यक्तिगत सहायक", newChat: "नई चैट",
+      historyCollege: "कॉलेज चैट इतिहास", historyPersonal: "व्यक्तिगत चैट इतिहास",
+      noCollegeHistory: "अभी कोई कॉलेज चैट नहीं", noPersonalHistory: "अभी कोई व्यक्तिगत चैट नहीं",
       language: "भाषा", modeCollege: "कॉलेज", modePersonal: "व्यक्तिगत",
       modeStatusCollege: "कॉलेज सहायक", modeStatusPersonal: "व्यक्तिगत सहायक",
       placeholderCollege: "CampusAI से पूछें", placeholderPersonal: "पर्सनल AI से पूछें",
@@ -83,7 +85,7 @@
       thinkingBubble: "आपके सवाल पर विचार कर रहा हूँ…",
       yourQuestion: "आपका प्रश्न", answerLabel: "उत्तर",
       copy: "कॉपी", copied: "कॉपी हुआ", readAloud: "सुनें",
-      talkWith: "CampusAI से बात करें", startVoice: "वॉइस स्टूडियो शुरू करें", aiSetup: "Gemini AI सेटअप",
+      talkWith: "CampusAI से बात करें", startVoice: "वॉइस स्टूडियो शुरू करें",
       hintCollege: "कॉलेज FAQ", hintPersonal: "पर्सनल AI",
       confirmClear: "इस चैट के सभी संदेश हटाएँ?", cleared: "चैट साफ़ हो गई।",
       emptyDownload: "यह चैट खाली है, डाउनलोड करने के लिए कुछ नहीं है।", downloaded: "चैट ट्रांसक्रिप्ट डाउनलोड हो गया।",
@@ -93,12 +95,12 @@
       voiceLang: "यह ब्राउज़र इस भाषा की आवाज़ नहीं पहचान सकता।",
       voiceError: "वॉइस इनपुट विफल रहा।",
       serverError: "सर्वर तक नहीं पहुँच सके।", newTitle: "CampusAI",
-      deleteChat: "यह चैट हटाएँ", confirmDelete: "क्या यह चैट हमेशा के लिए हटानी है?",
-      aiConnected: "Gemini AI: जुड़ा हुआ है", aiNotSet: "AI सेटअप: कुंजी जोड़ें",
-      aiNeedKeyPersonal: "व्यक्तिगत मोड के लिए 'AI सेटअप' में Gemini API कुंजी जोड़ें।"
+      deleteChat: "यह चैट हटाएँ", confirmDelete: "क्या यह चैट हमेशा के लिए हटानी है?"
     },
     mr: {
-      sub: "विद्यार्थी व वैयक्तिक सहाय्यक", newChat: "नवीन चॅट", history: "अलीकडील", noHistory: "अजून चॅट नाहीत",
+      sub: "विद्यार्थी व वैयक्तिक सहाय्यक", newChat: "नवीन चॅट",
+      historyCollege: "कॉलेज अलीकडील", historyPersonal: "वैयक्तिक अलीकडील",
+      noCollegeHistory: "अजून कॉलेज चॅट नाहीत", noPersonalHistory: "अजून वैयक्तिक चॅट नाहीत",
       language: "भाषा", modeCollege: "कॉलेज", modePersonal: "वैयक्तिक",
       modeStatusCollege: "कॉलेज सहाय्यक", modeStatusPersonal: "वैयक्तिक सहाय्यक",
       placeholderCollege: "CampusAI ला विचारा", placeholderPersonal: "पर्सनल AI ला विचारा",
@@ -112,7 +114,7 @@
       thinkingBubble: "तुमच्या प्रश्नाचे उत्तर शोधत आहे…",
       yourQuestion: "तुमचा प्रश्न", answerLabel: "उत्तर",
       copy: "कॉपी", copied: "कॉपी केले", readAloud: "ऐका",
-      talkWith: "CampusAI शी बोला", startVoice: "व्हॉइस स्टुडिओ सुरू करा", aiSetup: "Gemini AI सेटअप",
+      talkWith: "CampusAI शी बोला", startVoice: "व्हॉइस स्टुडिओ सुरू करा",
       hintCollege: "कॉलेज FAQ", hintPersonal: "पर्सनल AI",
       confirmClear: "या चॅटमधील सर्व संदेश काढायचे?", cleared: "चॅट साफ केली.",
       emptyDownload: "ही चॅट रिकामी आहे, डाउनलोड करण्यासाठी काही नाही.", downloaded: "चॅट ट्रान्सक्रिप्ट डाउनलोड झाले.",
@@ -122,9 +124,7 @@
       voiceLang: "या भाषेतील आवाज ओळखता येत नाही.",
       voiceError: "व्हॉइस इनपुट अयशस्वी.",
       serverError: "सर्व्हरशी संपर्क होऊ शकला नाही.", newTitle: "CampusAI",
-      deleteChat: "ही चॅट काढा", confirmDelete: "ही चॅट कायमची काढायची?",
-      aiConnected: "Gemini AI: जोडलेले", aiNotSet: "AI सेटअप: की जोडा",
-      aiNeedKeyPersonal: "वैयक्तिक मोडसाठी 'AI सेटअप' मध्ये Gemini API की जोडा."
+      deleteChat: "ही चॅट काढा", confirmDelete: "ही चॅट कायमची काढायची?"
     }
   };
 
@@ -141,7 +141,6 @@
     modeStatusLabel: $("modeStatusLabel"),
     settingsBtn: $("settingsBtn"),
     settingsPopover: $("settingsPopover"),
-    aiCornerDot: $("aiCornerDot"),
     langSelect: $("langSelect"),
     langLabel: $("langLabel"),
     langChipBtn: $("langChipBtn"),
@@ -156,9 +155,6 @@
     downloadBtnLabel: $("downloadBtnLabel"),
     clearBtn: $("clearBtn"),
     clearBtnLabel: $("clearBtnLabel"),
-    aiSetupBtn: $("aiSetupBtn"),
-    aiDot: $("aiDot"),
-    aiStatusText: $("aiStatusText"),
 
     welcomeStage: $("welcomeStage"),
     orbCanvas: $("orbCanvas"),
@@ -174,14 +170,23 @@
     modePersonalBtn: $("modePersonalBtn"),
     status: $("status"),
 
+    studioMain: $("studioMain"),
+    imageFileInput: $("imageFileInput"),
+    cameraFileInput: $("cameraFileInput"),
+    docFileInput: $("docFileInput"),
+    attachmentPreview: $("attachmentPreview"),
+
     plusBtn: $("plusBtn"),
     plusPopover: $("plusPopover"),
+    plusImageBtn: $("plusImageBtn"),
+    plusCameraBtn: $("plusCameraBtn"),
+    plusFileBtn: $("plusFileBtn"),
+    plusSummarizeBtn: $("plusSummarizeBtn"),
+    plusMcqBtn: $("plusMcqBtn"),
     plusVoiceBtn: $("plusVoiceBtn"),
     plusVoiceLabel: $("plusVoiceLabel"),
     plusNewChatBtn: $("plusNewChatBtn"),
     plusNewChatLabel: $("plusNewChatLabel"),
-    plusAiBtn: $("plusAiBtn"),
-    plusAiLabel: $("plusAiLabel"),
 
     composer: $("composer"),
     input: $("input"),
@@ -195,13 +200,14 @@
     brandSub: $("brandSub"),
     newChatBtn: $("newChatBtn"),
     newChatLabel: $("newChatLabel"),
-    historyTitle: $("historyTitle"),
-    historyList: $("historyList"),
+    collegeHistoryGroup: $("collegeHistoryGroup"),
+    personalHistoryGroup: $("personalHistoryGroup"),
+    collegeHistoryTitle: $("collegeHistoryTitle"),
+    personalHistoryTitle: $("personalHistoryTitle"),
+    collegeHistoryList: $("collegeHistoryList"),
+    personalHistoryList: $("personalHistoryList"),
     drawerVoiceBtn: $("drawerVoiceBtn"),
     talkWithLabel: $("talkWithLabel"),
-    drawerAiBtn: $("drawerAiBtn"),
-    drawerAiDot: $("drawerAiDot"),
-    drawerAiText: $("drawerAiText"),
 
     voiceOverlay: $("voiceOverlay"),
     voiceBackBtn: $("voiceBackBtn"),
@@ -213,17 +219,7 @@
     voiceReplyPreview: $("voiceReplyPreview"),
     voiceTypeForm: $("voiceTypeForm"),
     voiceTypeInput: $("voiceTypeInput"),
-    voiceEndBtn: $("voiceEndBtn"),
-
-    aiModal: $("aiModal"),
-    aiCloseBtn: $("aiCloseBtn"),
-    aiCancelBtn: $("aiCancelBtn"),
-    aiKeyForm: $("aiKeyForm"),
-    aiKeyInput: $("aiKeyInput"),
-    aiKeyMeta: $("aiKeyMeta"),
-    aiFeedback: $("aiFeedback"),
-    aiSaveBtn: $("aiSaveBtn"),
-    aiRemoveBtn: $("aiRemoveBtn")
+    voiceEndBtn: $("voiceEndBtn")
   };
 
   // ------------------------------------------------------------ state
@@ -235,9 +231,9 @@
     mode: localStorage.getItem("mode") === "personal" ? "personal" : "college",
     speak: localStorage.getItem("speak") === "1",
     aiConfigured: false,
-    maskedKey: "",
     modelName: "",
     sessions: [],
+    attachments: [],
     busy: false
   };
   localStorage.setItem("clientId", state.clientId);
@@ -327,7 +323,7 @@
   async function api(path, options) {
     const opts = Object.assign({}, options);
     opts.headers = Object.assign({ "X-Client-Id": state.clientId }, opts.headers || {});
-    if (opts.body && typeof opts.body !== "string") {
+    if (opts.body && typeof opts.body !== "string" && !(opts.body instanceof FormData)) {
       opts.body = JSON.stringify(opts.body);
       opts.headers["Content-Type"] = "application/json";
     }
@@ -366,9 +362,90 @@
 
   function syncComposerActionBtn() {
     const hasText = el.input.value.trim().length > 0;
-    const showSend = hasText || state.busy;
+    const hasAtt = state.attachments.length > 0;
+    const showSend = hasText || hasAtt || state.busy;
     el.sendBtn.hidden = !showSend;
     el.voiceChatBtn.hidden = showSend;
+  }
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function renderAttachmentPreview() {
+    el.attachmentPreview.innerHTML = "";
+    el.attachmentPreview.hidden = state.attachments.length === 0;
+    state.attachments.forEach((att, idx) => {
+      const chip = document.createElement("div");
+      chip.className = "att-chip";
+
+      if (att.isImage && att.previewUrl) {
+        const img = document.createElement("img");
+        img.className = "att-thumb";
+        img.src = att.previewUrl;
+        img.alt = att.name;
+        chip.appendChild(img);
+      } else {
+        const icon = document.createElement("span");
+        icon.className = "att-file-icon";
+        icon.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>`;
+        chip.appendChild(icon);
+      }
+
+      const meta = document.createElement("div");
+      meta.className = "att-meta";
+      const nameEl = document.createElement("span");
+      nameEl.className = "att-name";
+      nameEl.textContent = att.name;
+      const sizeEl = document.createElement("span");
+      sizeEl.className = "att-size";
+      sizeEl.textContent = att.sizeLabel;
+      meta.append(nameEl, sizeEl);
+
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "att-remove";
+      rm.textContent = "\u00d7";
+      rm.setAttribute("aria-label", "Remove " + att.name);
+      rm.addEventListener("click", () => {
+        if (att.previewUrl) URL.revokeObjectURL(att.previewUrl);
+        state.attachments.splice(idx, 1);
+        renderAttachmentPreview();
+        syncComposerActionBtn();
+      });
+
+      chip.append(meta, rm);
+      el.attachmentPreview.appendChild(chip);
+    });
+  }
+
+  function addAttachments(fileList) {
+    const incoming = Array.from(fileList || []);
+    if (!incoming.length) return;
+    setStatus("");
+    for (const file of incoming) {
+      if (state.attachments.length >= 4) {
+        setStatus("You can attach up to 4 files per message.", true);
+        break;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        setStatus(`"${file.name}" exceeds the 10 MB file limit.`, true);
+        continue;
+      }
+      const isImage = (file.type || "").startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(file.name);
+      state.attachments.push({
+        file,
+        name: file.name || "attachment",
+        sizeLabel: formatBytes(file.size),
+        isImage,
+        previewUrl: isImage ? URL.createObjectURL(file) : null
+      });
+    }
+    renderAttachmentPreview();
+    syncComposerActionBtn();
+    el.input.focus();
   }
 
   function closePopovers() {
@@ -455,21 +532,9 @@
       : (state.mode === "personal" ? t("modeStatusPersonal") : t("modeStatusCollege"));
     el.statusDot.classList.toggle("thinking", state.busy);
     el.voiceModeBadge.textContent = state.mode === "personal" ? t("modeStatusPersonal") : t("modeStatusCollege");
+    el.collegeHistoryGroup.classList.toggle("is-active", state.mode === "college");
+    el.personalHistoryGroup.classList.toggle("is-active", state.mode === "personal");
     updateWelcomeText();
-  }
-
-  function applyAIStatusUI() {
-    const ready = state.aiConfigured;
-    el.aiDot.classList.toggle("ready", ready);
-    el.drawerAiDot.classList.toggle("ready", ready);
-    el.aiCornerDot.classList.toggle("ready", ready);
-    const label = ready ? t("aiConnected") : t("aiNotSet");
-    el.aiStatusText.textContent = label;
-    el.drawerAiText.textContent = label;
-    el.aiKeyMeta.textContent = ready
-      ? `Active key: ${state.maskedKey} (${state.modelName || "gemini-2.5-flash"})`
-      : "No key configured yet. College FAQ works without a key.";
-    el.aiRemoveBtn.hidden = !ready;
   }
 
   function updateWelcomeText() {
@@ -483,7 +548,8 @@
     el.langChipBtn.textContent = state.lang.toUpperCase();
     el.brandSub.textContent = t("sub");
     el.newChatLabel.textContent = t("newChat");
-    el.historyTitle.textContent = t("history");
+    el.collegeHistoryTitle.textContent = t("historyCollege");
+    el.personalHistoryTitle.textContent = t("historyPersonal");
     el.langLabel.textContent = t("language");
     el.modeCollegeBtn.textContent = t("modeCollege");
     el.modePersonalBtn.textContent = t("modePersonal");
@@ -492,10 +558,8 @@
     el.talkWithLabel.textContent = t("talkWith");
     el.plusVoiceLabel.textContent = t("startVoice");
     el.plusNewChatLabel.textContent = t("newChat");
-    el.plusAiLabel.textContent = t("aiSetup");
     el.micBtn.setAttribute("aria-label", t("listening"));
     applyModeUI();
-    applyAIStatusUI();
     updateSpeakButton();
   }
 
@@ -510,7 +574,7 @@
     if (!hasMessages) el.scrollBottomBtn.hidden = true;
   }
 
-  function addMessage(role, text, time, isTyping) {
+  function addMessage(role, text, time, isTyping, attachments) {
     setChatSurface(true);
     const wrap = document.createElement("div");
     wrap.className = "msg " + role;
@@ -519,16 +583,39 @@
       const label = document.createElement("div");
       label.className = "msg-micro-label";
       label.textContent = t("yourQuestion");
+      wrap.appendChild(label);
 
-      const bubble = document.createElement("div");
-      bubble.className = "bubble";
-      bubble.textContent = text;
+      if (attachments && attachments.length) {
+        const mediaRow = document.createElement("div");
+        mediaRow.className = "msg-attachments";
+        attachments.forEach((att) => {
+          if (att.isImage && att.previewUrl) {
+            const img = document.createElement("img");
+            img.className = "msg-att-img";
+            img.src = att.previewUrl;
+            img.alt = att.name;
+            mediaRow.appendChild(img);
+          } else {
+            const badge = document.createElement("span");
+            badge.className = "msg-att-file";
+            badge.textContent = "\ud83d\udcc4 " + att.name;
+            mediaRow.appendChild(badge);
+          }
+        });
+        wrap.appendChild(mediaRow);
+      }
+
+      if (text) {
+        const bubble = document.createElement("div");
+        bubble.className = "bubble";
+        bubble.textContent = text;
+        wrap.appendChild(bubble);
+      }
 
       const stamp = document.createElement("div");
       stamp.className = "time";
       stamp.textContent = nowLabel(time);
-
-      wrap.append(label, bubble, stamp);
+      wrap.appendChild(stamp);
     } else {
       const head = document.createElement("div");
       head.className = "bot-head";
@@ -587,16 +674,16 @@
     setChatSurface(false);
   }
 
-  function renderHistory() {
-    el.historyList.innerHTML = "";
-    if (!state.sessions.length) {
+  function renderHistoryGroup(listEl, items, emptyText) {
+    listEl.innerHTML = "";
+    if (!items.length) {
       const li = document.createElement("li");
       li.className = "history-empty";
-      li.textContent = t("noHistory");
-      el.historyList.appendChild(li);
+      li.textContent = emptyText;
+      listEl.appendChild(li);
       return;
     }
-    state.sessions.forEach((s) => {
+    items.forEach((s) => {
       const li = document.createElement("li");
       if (s.id === state.sessionId) li.classList.add("active");
 
@@ -608,12 +695,7 @@
       titleSpan.className = "open-title";
       titleSpan.textContent = s.title === "New chat" ? t("newTitle") : s.title;
 
-      const pill = document.createElement("span");
-      const m = s.mode === "personal" ? "personal" : "college";
-      pill.className = "mode-pill " + m;
-      pill.textContent = m === "personal" ? t("modePersonal") : t("modeCollege");
-
-      open.append(titleSpan, pill);
+      open.appendChild(titleSpan);
       open.addEventListener("click", () => {
         openSession(s.id);
         closeDrawer();
@@ -628,8 +710,15 @@
       del.addEventListener("click", () => deleteChat(s.id));
 
       li.append(open, del);
-      el.historyList.appendChild(li);
+      listEl.appendChild(li);
     });
+  }
+
+  function renderHistory() {
+    const collegeItems = state.sessions.filter((s) => (s.mode || "college") !== "personal");
+    const personalItems = state.sessions.filter((s) => s.mode === "personal");
+    renderHistoryGroup(el.collegeHistoryList, collegeItems, t("noCollegeHistory"));
+    renderHistoryGroup(el.personalHistoryList, personalItems, t("noPersonalHistory"));
   }
 
   async function refreshSessions() {
@@ -650,9 +739,7 @@
       const res = await api("/api/config");
       const cfg = await res.json();
       state.aiConfigured = !!cfg.ai_configured;
-      state.maskedKey = cfg.masked_key || "";
       state.modelName = cfg.model || "";
-      applyAIStatusUI();
     } catch (e) { /* ignore */ }
   }
 
@@ -701,11 +788,14 @@
     state.mode = newMode;
     localStorage.setItem("mode", state.mode);
     applyModeUI();
+    setStatus("");
 
-    if (state.mode === "personal" && !state.aiConfigured) {
-      setStatus(t("aiNeedKeyPersonal"), true);
-    } else {
-      setStatus("");
+    const current = state.sessions.find((s) => s.id === state.sessionId);
+    const hasMessages = current ? current.message_count > 0 : !el.welcomeStage.hidden;
+    if (hasMessages) {
+      // Keep existing College and Personal conversations separate instead of mixing them.
+      await startFreshChat();
+      return;
     }
 
     if (state.sessionId) {
@@ -733,12 +823,8 @@
   // ------------------------------------------------------------ chatting
   async function sendMessage(text, hintEn, opts = {}) {
     text = (text || "").trim();
-    if (!text || state.busy) return null;
-    if (state.mode === "personal" && !state.aiConfigured) {
-      setStatus(t("aiNeedKeyPersonal"), true);
-      if (!opts.skipModal) openAIModal();
-      return null;
-    }
+    const pendingAtts = opts.skipAttachments ? [] : state.attachments.slice();
+    if ((!text && !pendingAtts.length) || state.busy) return null;
 
     state.busy = true;
     el.sendBtn.disabled = true;
@@ -747,7 +833,13 @@
     setStatus("");
 
     if (!state.sessionId) await createSession();
-    addMessage("user", text);
+    const displayText = text || (pendingAtts.every((a) => a.isImage) ? "Explain this image" : "Analyze attached file(s)");
+    addMessage("user", text || displayText, null, false, pendingAtts);
+
+    if (!opts.skipAttachments && pendingAtts.length) {
+      state.attachments = [];
+      renderAttachmentPreview();
+    }
     if (!opts.keepInput) {
       el.input.value = "";
       autoResizeInput();
@@ -756,15 +848,29 @@
     const typing = addMessage("bot", "", null, true);
 
     try {
-      const res = await api("/api/chat", {
-        method: "POST",
-        body: {
+      let fetchBody;
+      if (pendingAtts.length) {
+        const fd = new FormData();
+        fd.append("session_id", state.sessionId);
+        fd.append("message", text);
+        fd.append("lang", state.lang);
+        fd.append("mode", state.mode);
+        fd.append("hint_en", hintEn || "");
+        pendingAtts.forEach((a) => fd.append("files", a.file, a.name));
+        fetchBody = fd;
+      } else {
+        fetchBody = {
           session_id: state.sessionId,
           message: text,
           lang: state.lang,
           mode: state.mode,
           hint_en: hintEn || ""
-        }
+        };
+      }
+
+      const res = await api("/api/chat", {
+        method: "POST",
+        body: fetchBody
       });
       const data = await res.json();
       typing.remove();
@@ -822,54 +928,6 @@
       setStatus(t("downloaded"));
     } catch (e) {
       setStatus(t("serverError"), true);
-    }
-  }
-
-  // ------------------------------------------------------------ AI key modal
-  function openAIModal() {
-    closePopovers();
-    closeDrawer();
-    el.aiFeedback.textContent = "";
-    el.aiFeedback.className = "modal-feedback";
-    el.aiKeyInput.value = "";
-    applyAIStatusUI();
-    el.aiModal.hidden = false;
-    el.app.classList.add("modal-open");
-    el.aiKeyInput.focus();
-  }
-
-  function closeAIModal() {
-    el.aiModal.hidden = true;
-    el.app.classList.remove("modal-open");
-  }
-
-  async function saveAIKey(key) {
-    el.aiSaveBtn.disabled = true;
-    el.aiRemoveBtn.disabled = true;
-    el.aiFeedback.textContent = key ? "Testing key with Gemini..." : "Removing key...";
-    el.aiFeedback.className = "modal-feedback";
-    try {
-      const res = await api("/api/config", { method: "POST", body: { api_key: key } });
-      const data = await res.json();
-      if (!res.ok) {
-        el.aiFeedback.textContent = data.error || "Failed to save key.";
-        el.aiFeedback.className = "modal-feedback error";
-      } else {
-        state.aiConfigured = !!data.ai_configured;
-        state.maskedKey = data.masked_key || "";
-        state.modelName = data.model || "";
-        applyAIStatusUI();
-        el.aiFeedback.textContent = state.aiConfigured ? "Gemini AI connected and saved!" : "API key removed.";
-        el.aiFeedback.className = "modal-feedback ok";
-        setStatus("");
-        setTimeout(closeAIModal, 700);
-      }
-    } catch (e) {
-      el.aiFeedback.textContent = t("serverError");
-      el.aiFeedback.className = "modal-feedback error";
-    } finally {
-      el.aiSaveBtn.disabled = false;
-      el.aiRemoveBtn.disabled = false;
     }
   }
 
@@ -1078,13 +1136,42 @@
   el.input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      if (el.input.value.trim()) sendMessage(el.input.value);
+      if (el.input.value.trim() || state.attachments.length) sendMessage(el.input.value);
     }
   });
 
   el.composer.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (el.input.value.trim()) sendMessage(el.input.value);
+    if (el.input.value.trim() || state.attachments.length) sendMessage(el.input.value);
+  });
+
+  el.input.addEventListener("paste", (e) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const pastedFiles = items
+      .filter((it) => it.kind === "file")
+      .map((it) => it.getAsFile())
+      .filter(Boolean);
+    if (pastedFiles.length) {
+      e.preventDefault();
+      addAttachments(pastedFiles);
+    }
+  });
+
+  el.studioMain.addEventListener("dragover", (e) => {
+    if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes("Files")) {
+      e.preventDefault();
+      el.studioMain.classList.add("drop-active");
+    }
+  });
+  el.studioMain.addEventListener("dragleave", (e) => {
+    if (!el.studioMain.contains(e.relatedTarget)) {
+      el.studioMain.classList.remove("drop-active");
+    }
+  });
+  el.studioMain.addEventListener("drop", (e) => {
+    e.preventDefault();
+    el.studioMain.classList.remove("drop-active");
+    if (e.dataTransfer?.files?.length) addAttachments(e.dataTransfer.files);
   });
 
   el.messages.addEventListener("scroll", updateScrollBtn);
@@ -1141,13 +1228,41 @@
     if (e.key === "Escape") {
       closePopovers();
       closeDrawer();
-      if (!el.aiModal.hidden) closeAIModal();
+    }
+  });
+
+  el.plusImageBtn.addEventListener("click", () => { closePopovers(); el.imageFileInput.click(); });
+  el.plusCameraBtn.addEventListener("click", () => { closePopovers(); el.cameraFileInput.click(); });
+  el.plusFileBtn.addEventListener("click", () => { closePopovers(); el.docFileInput.click(); });
+
+  el.imageFileInput.addEventListener("change", () => { addAttachments(el.imageFileInput.files); el.imageFileInput.value = ""; });
+  el.cameraFileInput.addEventListener("change", () => { addAttachments(el.cameraFileInput.files); el.cameraFileInput.value = ""; });
+  el.docFileInput.addEventListener("change", () => { addAttachments(el.docFileInput.files); el.docFileInput.value = ""; });
+
+  el.plusSummarizeBtn.addEventListener("click", () => {
+    closePopovers();
+    if (state.attachments.length) {
+      sendMessage("Summarize and explain the attached content clearly.");
+    } else {
+      el.input.value = "Summarize and explain clearly: ";
+      autoResizeInput();
+      el.input.focus();
+    }
+  });
+
+  el.plusMcqBtn.addEventListener("click", () => {
+    closePopovers();
+    if (state.attachments.length) {
+      sendMessage("Generate 5 practice MCQs with answers and brief explanations from the attached material.");
+    } else {
+      el.input.value = "Generate 5 practice MCQs with answers on: ";
+      autoResizeInput();
+      el.input.focus();
     }
   });
 
   el.plusVoiceBtn.addEventListener("click", openVoiceStudio);
   el.plusNewChatBtn.addEventListener("click", async () => { closePopovers(); await startFreshChat(); });
-  el.plusAiBtn.addEventListener("click", openAIModal);
 
   el.clearBtn.addEventListener("click", clearChat);
   el.downloadBtn.addEventListener("click", downloadChat);
@@ -1177,23 +1292,6 @@
     stopSpeaking();
     handleVoicePrompt(msg);
   });
-
-  el.aiSetupBtn.addEventListener("click", openAIModal);
-  el.drawerAiBtn.addEventListener("click", openAIModal);
-  el.aiCloseBtn.addEventListener("click", closeAIModal);
-  el.aiCancelBtn.addEventListener("click", closeAIModal);
-  el.aiModal.addEventListener("click", (e) => { if (e.target === el.aiModal) closeAIModal(); });
-  el.aiKeyForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const val = el.aiKeyInput.value.trim();
-    if (!val) {
-      el.aiFeedback.textContent = "Please paste your Gemini API key.";
-      el.aiFeedback.className = "modal-feedback error";
-      return;
-    }
-    saveAIKey(val);
-  });
-  el.aiRemoveBtn.addEventListener("click", () => saveAIKey(""));
 
   el.themeBtn.addEventListener("click", toggleTheme);
   el.themeChipBtn.addEventListener("click", toggleTheme);

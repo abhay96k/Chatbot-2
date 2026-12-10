@@ -12,6 +12,7 @@ Features
 * Clear current conversation & Download transcript as UTF-8 .txt
 """
 import io
+import os
 from datetime import datetime
 
 from flask import Flask, jsonify, render_template, request, send_file
@@ -22,8 +23,25 @@ from chatbot import translator
 from chatbot.nlp import FAQEngine
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB max request size
 db.init_db()
 engine = FAQEngine()
+
+MAX_ATTACHMENTS = 4
+MAX_FILE_BYTES = 10 * 1024 * 1024
+MAX_TEXT_CHARS = 60000
+IMAGE_EXTS = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+}
+TEXT_EXTS = {
+    ".txt", ".md", ".csv", ".json", ".py", ".js", ".ts", ".jsx", ".tsx",
+    ".html", ".css", ".java", ".c", ".cpp", ".h", ".xml", ".yaml", ".yml",
+    ".sql", ".log", ".sh",
+}
 
 PERSONAL_SUGGESTIONS = [
     {
@@ -93,30 +111,6 @@ def get_config():
         {
             "ai_configured": llm.is_configured(),
             "model": llm.get_model(),
-            "masked_key": llm.masked_key(),
-        }
-    )
-
-
-@app.route("/api/config", methods=["POST"])
-def update_config():
-    payload = request.get_json(silent=True) or {}
-    api_key = (payload.get("api_key") or "").strip()
-    if not api_key:
-        llm.save_api_key("")
-        return jsonify({"ok": True, "ai_configured": False, "model": llm.get_model(), "masked_key": ""})
-
-    ok, err = llm.test_api_key(api_key)
-    if not ok:
-        return error(f"Invalid or unreachable Gemini API key: {err}", 400)
-
-    llm.save_api_key(api_key)
-    return jsonify(
-        {
-            "ok": True,
-            "ai_configured": True,
-            "model": llm.get_model(),
-            "masked_key": llm.masked_key(),
         }
     )
 
@@ -233,17 +227,55 @@ def _faq_fallback_reply(text, lang, hint_en):
     return reply, intent["tag"], score, "faq"
 
 
+def _parse_attachments(uploaded_files):
+    """Validate uploaded images, PDFs, and text/code files for Gemini multimodal input."""
+    files = [f for f in (uploaded_files or []) if f and (f.filename or "").strip()]
+    if len(files) > MAX_ATTACHMENTS:
+        return None, f"You can attach up to {MAX_ATTACHMENTS} files per message."
+
+    parsed = []
+    for storage in files:
+        name = os.path.basename(storage.filename.strip()) or "attachment"
+        ext = os.path.splitext(name)[1].lower()
+        mime = (storage.mimetype or "").lower()
+        raw = storage.read(MAX_FILE_BYTES + 1)
+        if len(raw) > MAX_FILE_BYTES:
+            return None, f"'{name}' is too large (max 10 MB per file)."
+        if not raw:
+            continue
+
+        if ext in IMAGE_EXTS or mime in IMAGE_EXTS.values():
+            img_mime = IMAGE_EXTS.get(ext, mime)
+            parsed.append({"kind": "bytes", "name": name, "mime_type": img_mime, "data": raw, "is_image": True})
+        elif ext == ".pdf" or mime == "application/pdf":
+            parsed.append({"kind": "bytes", "name": name, "mime_type": "application/pdf", "data": raw, "is_image": False})
+        elif ext in TEXT_EXTS or mime.startswith("text/") or mime in ("application/json", "application/xml"):
+            text_content = raw.decode("utf-8", errors="replace")[:MAX_TEXT_CHARS]
+            parsed.append({"kind": "text", "name": name, "text": text_content, "is_image": False})
+        else:
+            return None, f"Unsupported file type for '{name}'. Upload images, PDFs, or text/code files."
+    return parsed, None
+
+
 @app.route("/api/chat", methods=["POST"])
 def chat():
-    payload = request.get_json(silent=True) or {}
-    text = (payload.get("message") or "").strip()
+    if (request.content_type or "").startswith("multipart/form-data"):
+        payload = request.form
+        attachments, attach_err = _parse_attachments(request.files.getlist("files"))
+        if attach_err:
+            return error(attach_err, 400)
+    else:
+        payload = request.get_json(silent=True) or {}
+        attachments = []
+
+    raw_text = (payload.get("message") or "").strip()
     lang = payload.get("lang", "en")
     session_id = payload.get("session_id", "")
     hint_en = (payload.get("hint_en") or "").strip()
 
-    if not text:
-        return error("Please type or say something")
-    if len(text) > 2000:
+    if not raw_text and not attachments:
+        return error("Please type a message or attach a file")
+    if len(raw_text) > 2000:
         return error("Message is too long (max 2000 characters)")
     if not translator.is_supported(lang):
         return error("Unsupported language")
@@ -256,6 +288,16 @@ def chat():
     if mode != session.get("mode"):
         db.set_session_mode(session_id, mode)
 
+    if attachments and not llm.is_configured():
+        return error("Analyzing uploaded files or images requires GEMINI_API_KEY configured on the server.", 503)
+
+    if raw_text:
+        prompt_text = raw_text
+    elif all(a["is_image"] for a in attachments):
+        prompt_text = "What is in this image? Explain it clearly."
+    else:
+        prompt_text = "Please analyze the attached file(s) and summarize or explain clearly."
+
     history = db.get_recent_messages(session_id, limit=12)
     lang_name = translator.LANGUAGES[lang][0]
 
@@ -266,22 +308,23 @@ def chat():
 
     if mode == "personal":
         if not llm.is_configured():
-            return error("Personal Assistant requires a Gemini API key. Open 'AI Setup' in the sidebar to add your free key.", 400)
+            return error("Personal Assistant is currently unavailable because GEMINI_API_KEY is not configured on the server.", 503)
         reply, err = llm.generate_reply(
             mode="personal",
-            user_text=text,
+            user_text=prompt_text,
             lang_name=lang_name,
             history=history,
+            attachments=attachments,
         )
         if err:
             return error(f"Gemini error: {err}", 502)
         source = "gemini"
     else:
-        # College mode: retrieve relevant FAQs, then use Gemini (with memory) if configured, else FAQ fallback.
-        english_q, translated_ok = translator.to_english(text, lang)
+        # College mode: retrieve relevant FAQs, then use Gemini (with memory/attachments) if configured, else FAQ fallback.
+        english_q, translated_ok = translator.to_english(prompt_text, lang)
         if not translated_ok and hint_en:
             english_q, translated_ok = hint_en, True
-        top_faqs = engine.top_matches(english_q, k=3) if (translated_ok or text.isascii()) else []
+        top_faqs = engine.top_matches(english_q, k=3) if (translated_ok or prompt_text.isascii()) else []
         relevant_faqs = [(i, s) for i, s in top_faqs if s >= 0.25]
         if top_faqs:
             intent_tag = top_faqs[0][0]["tag"]
@@ -290,21 +333,30 @@ def chat():
         if llm.is_configured():
             reply, err = llm.generate_reply(
                 mode="college",
-                user_text=text,
+                user_text=prompt_text,
                 lang_name=lang_name,
                 history=history,
                 college_info=engine.college,
                 faq_context=relevant_faqs,
+                attachments=attachments,
             )
             if reply:
                 source = "gemini"
+            elif attachments:
+                return error(f"Gemini error: {err}", 502)
 
         if not reply:
-            reply, intent_tag, score, source = _faq_fallback_reply(text, lang, hint_en)
+            reply, intent_tag, score, source = _faq_fallback_reply(prompt_text, lang, hint_en)
 
-    db.add_message(session_id, "user", text, lang)
+    if attachments:
+        names = ", ".join(a["name"] for a in attachments)
+        stored_user_text = f"[Attached: {names}]\n{raw_text}" if raw_text else f"[Attached: {names}]"
+    else:
+        stored_user_text = raw_text
+
+    db.add_message(session_id, "user", stored_user_text, lang)
     db.add_message(session_id, "bot", reply, lang)
-    db.set_title_if_new(session_id, text)
+    db.set_title_if_new(session_id, raw_text or ", ".join(a["name"] for a in attachments))
 
     return jsonify(
         {

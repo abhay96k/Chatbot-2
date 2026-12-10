@@ -50,8 +50,16 @@
           <span id="newChatLabel">New chat</span>
         </button>
 
-        <h2 class="history-title" id="historyTitle">Recent</h2>
-        <ul class="history no-scrollbar" id="historyList"></ul>
+        <div class="history-sections no-scrollbar">
+          <div class="history-group" id="collegeHistoryGroup">
+            <h2 class="history-title" id="collegeHistoryTitle">College Recent</h2>
+            <ul class="history" id="collegeHistoryList"></ul>
+          </div>
+          <div class="history-group" id="personalHistoryGroup">
+            <h2 class="history-title" id="personalHistoryTitle">Personal Recent</h2>
+            <ul class="history" id="personalHistoryList"></ul>
+          </div>
+        </div>
 
         <div class="sidebar-footer">
           <button class="drawer-footer-btn" id="drawerVoiceBtn" type="button">
@@ -59,10 +67,6 @@
               <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
             </svg>
             <span id="talkWithLabel">Talk with CampusAI</span>
-          </button>
-          <button class="drawer-footer-btn" id="drawerAiBtn" type="button">
-            <span class="ai-dot" id="drawerAiDot" aria-hidden="true"></span>
-            <span id="drawerAiText">{{ 'Gemini AI: Connected' if ai_configured else 'AI Setup: Add Key' }}</span>
           </button>
         </div>
       </aside>
@@ -129,18 +133,12 @@
                 </svg>
                 <span id="clearBtnLabel">Clear chat</span>
               </button>
-              <div class="popover-divider"></div>
-              <button class="popover-item popover-ai-item" id="aiSetupBtn" type="button" title="Configure Gemini API key">
-                <span class="ai-dot" id="aiDot" aria-hidden="true"></span>
-                <span id="aiStatusText">{{ 'Gemini AI: Connected' if ai_configured else 'AI Setup: Add Key' }}</span>
-              </button>
             </div>
 
             <button class="glass-circle settings-trigger mobile-only-btn" id="settingsBtn" type="button" aria-label="Settings and tools" aria-expanded="false">
               <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>
               </svg>
-              <span class="ai-corner-dot" id="aiCornerDot" aria-hidden="true"></span>
             </button>
           </div>
         </header>
@@ -172,6 +170,14 @@
 
         <!-- Bottom Studio Dock (Centered on Desktop, Full-width on Mobile) -->
         <div class="bottom-dock">
+          <!-- Hidden file pickers for + menu -->
+          <input id="imageFileInput" type="file" accept="image/*" multiple hidden>
+          <input id="cameraFileInput" type="file" accept="image/*" capture="environment" hidden>
+          <input id="docFileInput" type="file" accept=".pdf,.txt,.md,.csv,.json,.py,.js,.ts,.jsx,.tsx,.html,.css,.java,.c,.cpp,.h,.xml,.yaml,.yml,.sql,.log,.sh,application/pdf,text/*" multiple hidden>
+
+          <!-- Attachment previews -->
+          <div class="attachment-preview" id="attachmentPreview" hidden></div>
+
           <!-- Active Mode Pill + Inline Status -->
           <div class="composer-meta">
             <div class="active-pills">
@@ -187,23 +193,49 @@
           <!-- Floating Glass Pill Composer -->
           <div class="composer-shell">
             <div class="glass-popover plus-popover" id="plusPopover" hidden>
+              <button class="popover-item" id="plusImageBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+                </svg>
+                <span id="plusImageLabel">Add image or photo</span>
+              </button>
+              <button class="popover-item" id="plusCameraBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+                </svg>
+                <span id="plusCameraLabel">Take a photo</span>
+              </button>
+              <button class="popover-item" id="plusFileBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>
+                </svg>
+                <span id="plusFileLabel">Upload PDF or notes</span>
+              </button>
+              <div class="popover-divider"></div>
+              <button class="popover-item" id="plusSummarizeBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>
+                </svg>
+                <span id="plusSummarizeLabel">Summarize / Explain</span>
+              </button>
+              <button class="popover-item" id="plusMcqBtn" type="button">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                </svg>
+                <span id="plusMcqLabel">Generate practice MCQs</span>
+              </button>
               <button class="popover-item" id="plusVoiceBtn" type="button">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/>
                 </svg>
                 <span id="plusVoiceLabel">Start voice studio</span>
               </button>
+              <div class="popover-divider"></div>
               <button class="popover-item" id="plusNewChatBtn" type="button">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 5v14"/><path d="M5 12h14"/>
                 </svg>
                 <span id="plusNewChatLabel">New chat</span>
-              </button>
-              <button class="popover-item" id="plusAiBtn" type="button">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/>
-                </svg>
-                <span id="plusAiLabel">Gemini AI Setup</span>
               </button>
             </div>
 
@@ -296,34 +328,6 @@
         </div>
       </section>
 
-    </div>
-  </div>
-
-  <!-- Gemini API Key Setup Modal -->
-  <div class="modal-backdrop" id="aiModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
-      <div class="modal-head">
-        <h2 id="aiModalTitle">Gemini AI Setup</h2>
-        <button class="modal-close" id="aiCloseBtn" type="button" aria-label="Close">&times;</button>
-      </div>
-      <p class="modal-desc" id="aiModalDesc">
-        Add a free Google Gemini API key to unlock Personal Assistant mode, smart follow-up memory, and natural multilingual replies. College FAQ mode also works offline without a key.
-      </p>
-      <p class="modal-link-row">
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key from Google AI Studio &rarr;</a>
-      </p>
-      <div class="modal-meta" id="aiKeyMeta"></div>
-      <form id="aiKeyForm" autocomplete="off">
-        <input class="modal-input" id="aiKeyInput" type="password" placeholder="Paste your GEMINI_API_KEY (AIza...)" aria-label="Gemini API key">
-        <div class="modal-feedback" id="aiFeedback"></div>
-        <div class="modal-actions">
-          <button class="btn-ghost-danger" id="aiRemoveBtn" type="button">Remove key</button>
-          <div class="modal-actions-right">
-            <button class="btn-ghost" id="aiCancelBtn" type="button">Cancel</button>
-            <button class="btn-primary-pill" id="aiSaveBtn" type="submit">Save &amp; Test</button>
-          </div>
-        </div>
-      </form>
     </div>
   </div>
 

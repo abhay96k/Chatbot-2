@@ -306,26 +306,44 @@ button, input, textarea, select {
 .btn-new:hover { background: var(--btn-new-hover); transform: translateY(-1px); }
 .btn-new:active { transform: scale(0.98); }
 
+.history-sections {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  padding-bottom: 10px;
+}
+
+.history-group {
+  display: flex;
+  flex-direction: column;
+}
+
 .history-title {
-  margin: 22px 0 8px;
+  margin: 2px 0 6px;
   padding-inline: 8px;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted-foreground);
+  transition: color .15s ease;
+}
+
+.history-group.is-active .history-title {
+  color: var(--primary);
 }
 
 .history {
   list-style: none;
   margin: 0;
   padding: 0;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .history li {
@@ -1066,6 +1084,141 @@ button, input, textarea, select {
   text-overflow: ellipsis;
 }
 .status.error { color: var(--destructive); }
+
+/* ---------- Attachments Preview & Message Media ---------- */
+.attachment-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 18px 8px;
+}
+
+.att-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--glass);
+  padding: 5px 8px 5px 6px;
+  font-size: 12px;
+  color: var(--foreground);
+  box-shadow: var(--shadow-glass);
+  backdrop-filter: blur(16px);
+  animation: .18s cubic-bezier(.22, 1, .36, 1) both message-pop;
+}
+
+.att-thumb {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.att-file-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.att-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.att-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.att-size {
+  font-size: 10px;
+  color: var(--muted-foreground);
+}
+
+.att-remove {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 9999px;
+  background: var(--secondary);
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.att-remove:hover {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+.msg-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.msg-att-img {
+  max-width: 220px;
+  max-height: 180px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-glass);
+}
+
+.msg-att-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 12px;
+}
+
+.plus-btn svg {
+  transition: transform .2s ease;
+}
+.plus-btn[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
+.studio-main.drop-active::after {
+  content: "Drop images, PDFs, or notes to attach";
+  position: absolute;
+  inset: 14px;
+  z-index: 45;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--primary);
+  border-radius: 24px;
+  background: var(--glass);
+  color: var(--foreground);
+  font-size: 16px;
+  font-weight: 500;
+  backdrop-filter: blur(14px);
+  pointer-events: none;
+}
 
 /* ---------- Glass Pill Composer ---------- */
 .composer-shell {

@@ -1,27 +1,19 @@
 """Google Gemini AI integration for Personal mode and smart College mode."""
 import os
-from dotenv import dotenv_values, load_dotenv, set_key
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
 BASE_DIR = os.path.dirname(os.path.dirname(__file__))
 ENV_PATH = os.path.join(BASE_DIR, ".env")
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 
-load_dotenv(ENV_PATH)
+load_dotenv(ENV_PATH, override=False)
 
 
 def get_api_key():
-    """Return the configured Gemini API key from env or .env."""
-    key = os.getenv("GEMINI_API_KEY", "").strip()
-    if key:
-        return key
-    if os.path.exists(ENV_PATH):
-        vals = dotenv_values(ENV_PATH)
-        key = (vals.get("GEMINI_API_KEY") or "").strip()
-        if key:
-            os.environ["GEMINI_API_KEY"] = key
-    return key
+    """Return the configured Gemini API key from the server environment."""
+    return os.getenv("GEMINI_API_KEY", "").strip()
 
 
 def get_model():
@@ -30,45 +22,6 @@ def get_model():
 
 def is_configured():
     return bool(get_api_key())
-
-
-def masked_key():
-    key = get_api_key()
-    if not key:
-        return ""
-    if len(key) <= 8:
-        return "****"
-    return f"{key[:4]}...{key[-4:]}"
-
-
-def test_api_key(api_key):
-    """Verify a Gemini API key with a minimal request. Returns (ok, error_message)."""
-    key = (api_key or "").strip()
-    if not key:
-        return False, "API key is empty."
-    try:
-        client = genai.Client(api_key=key)
-        client.models.generate_content(
-            model=get_model(),
-            contents="Reply with OK",
-            config=types.GenerateContentConfig(max_output_tokens=8),
-        )
-        return True, ""
-    except Exception as exc:
-        return False, str(exc)
-
-
-def save_api_key(api_key):
-    """Persist GEMINI_API_KEY to .env and update the current process environment."""
-    key = (api_key or "").strip()
-    if not os.path.exists(ENV_PATH):
-        with open(ENV_PATH, "w", encoding="utf-8") as f:
-            f.write(f"GEMINI_MODEL={get_model()}\n")
-    set_key(ENV_PATH, "GEMINI_API_KEY", key)
-    if key:
-        os.environ["GEMINI_API_KEY"] = key
-    else:
-        os.environ.pop("GEMINI_API_KEY", None)
 
 
 def _build_system_instruction(mode, lang_name, college_info=None, faq_context=None):
@@ -100,8 +53,8 @@ def _build_system_instruction(mode, lang_name, college_info=None, faq_context=No
     return "\n".join(lines)
 
 
-def _build_contents(history, current_user_text):
-    """Convert stored chat history + current prompt into alternating Gemini Content turns."""
+def _build_contents(history, current_user_text, attachments=None):
+    """Convert stored chat history + current prompt/attachments into alternating Gemini Content turns."""
     turns = []
     for msg in history or []:
         text = (msg.get("text") or "").strip()
@@ -109,22 +62,27 @@ def _build_contents(history, current_user_text):
             continue
         role = "model" if msg.get("role") == "bot" else "user"
         if turns and turns[-1]["role"] == role:
-            turns[-1]["text"] += "\n" + text
+            turns[-1]["parts"].append(types.Part.from_text(text=text))
         else:
-            turns.append({"role": role, "text": text})
+            turns.append({"role": role, "parts": [types.Part.from_text(text=text)]})
+
+    current_parts = []
+    for att in attachments or []:
+        if att.get("kind") == "bytes":
+            current_parts.append(types.Part.from_bytes(data=att["data"], mime_type=att["mime_type"]))
+        elif att.get("kind") == "text":
+            current_parts.append(types.Part.from_text(text=f"--- Attached file: {att['name']} ---\n{att['text']}"))
+    current_parts.append(types.Part.from_text(text=current_user_text))
 
     if turns and turns[-1]["role"] == "user":
-        turns[-1]["text"] += "\n" + current_user_text
+        turns[-1]["parts"].extend(current_parts)
     else:
-        turns.append({"role": "user", "text": current_user_text})
+        turns.append({"role": "user", "parts": current_parts})
 
-    return [
-        types.Content(role=t["role"], parts=[types.Part.from_text(text=t["text"])])
-        for t in turns
-    ]
+    return [types.Content(role=t["role"], parts=t["parts"]) for t in turns]
 
 
-def generate_reply(mode, user_text, lang_name, history=None, college_info=None, faq_context=None):
+def generate_reply(mode, user_text, lang_name, history=None, college_info=None, faq_context=None, attachments=None):
     """Generate a Gemini response. Returns (reply_text | None, error_message | None)."""
     key = get_api_key()
     if not key:
@@ -138,7 +96,7 @@ def generate_reply(mode, user_text, lang_name, history=None, college_info=None, 
             college_info=college_info,
             faq_context=faq_context,
         )
-        contents = _build_contents(history, user_text)
+        contents = _build_contents(history, user_text, attachments=attachments)
         response = client.models.generate_content(
             model=get_model(),
             contents=contents,
