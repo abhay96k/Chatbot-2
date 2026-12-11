@@ -10,10 +10,24 @@ browser sees only its own conversations (no login needed for a mini project).
 """
 import os
 import sqlite3
+import tempfile
 import uuid
 from datetime import datetime
 
-DB_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "instance", "chat.db")
+_BASE_DIR = os.path.dirname(os.path.dirname(__file__))
+
+
+def _resolve_db_path():
+    env_path = os.getenv("DB_PATH", "").strip()
+    if env_path:
+        return env_path
+    # Vercel serverless filesystems are read-only outside /tmp
+    if os.getenv("VERCEL") or not os.access(_BASE_DIR, os.W_OK):
+        return os.path.join(tempfile.gettempdir(), "chat.db")
+    return os.path.join(_BASE_DIR, "instance", "chat.db")
+
+
+DB_PATH = _resolve_db_path()
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (
@@ -42,8 +56,14 @@ def _now():
 
 
 def _connect():
-    os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
-    conn = sqlite3.connect(DB_PATH)
+    global DB_PATH
+    try:
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        conn = sqlite3.connect(DB_PATH)
+    except OSError:
+        DB_PATH = os.path.join(tempfile.gettempdir(), "chat.db")
+        os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+        conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
