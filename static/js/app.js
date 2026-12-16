@@ -2178,11 +2178,18 @@
   async function refreshWaStatus() {
     try {
       const resp = await api("/api/whatsapp/status");
-      if (!resp.ok) return;
+      if (!resp.ok) {
+        el.waConnBadge.textContent = `ERROR (${resp.status})`;
+        setWaFeedback(`WhatsApp status check returned HTTP ${resp.status}.`, "error");
+        return;
+      }
       const data = await resp.json();
       renderWaStatusBar(data);
       if (data.groups && data.groups.length) renderWaGroupsList(data.groups);
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      el.waConnBadge.textContent = "UNREACHABLE";
+      setWaFeedback(t("serverError"), "error");
+    }
   }
 
   async function refreshWaGroups() {
