@@ -1,4 +1,4 @@
-/* CampusAI — Orbit Voice Chat Studio UI + College/Personal Hybrid Backend Integration
+/* OrbitAI — Voice Chat Studio UI + College/Personal Hybrid Backend Integration
  * Modes .............. College Assistant (FAQ + Gemini RAG) / Personal Assistant (Gemini)
  * Voice input ........ Web Speech API (SpeechRecognition) + Full-Screen Voice Chat Studio
  * Read replies aloud . Web Speech API (speechSynthesis)
@@ -16,10 +16,10 @@
       noCollegeHistory: "No college chats yet.", noPersonalHistory: "No personal chats yet.",
       language: "Language", modeCollege: "College", modePersonal: "Personal",
       modeStatusCollege: "College Assistant", modeStatusPersonal: "Personal Assistant",
-      placeholderCollege: "Ask CampusAI", placeholderPersonal: "Ask Personal AI",
+      placeholderCollege: "Ask OrbitAI", placeholderPersonal: "Ask Personal AI",
       clear: "Clear chat", download: "Download",
       speakOn: "Read aloud: on", speakOff: "Read aloud: off",
-      welcomeKicker: "Hi, I'm CampusAI!",
+      welcomeKicker: "Hi, I'm OrbitAI!",
       welcomeCollegeL1: "What are we", welcomeCollegeL2: "studying today?",
       welcomePersonalL1: "How can I", welcomePersonalL2: "help you today?",
       listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…",
@@ -27,7 +27,7 @@
       thinkingBubble: "Thinking through your question…",
       yourQuestion: "Your question", answerLabel: "Answer",
       copy: "Copy", copied: "Copied", readAloud: "Read aloud",
-      talkWith: "Talk with CampusAI", startVoice: "Start voice studio",
+      talkWith: "Talk with OrbitAI", startVoice: "Start voice studio", pluginsLabel: "Plugins", managePlugins: "Add / manage plugins",
       hintCollege: "College FAQ", hintPersonal: "Personal AI",
       confirmClear: "Clear all messages in this chat?", cleared: "Chat cleared.",
       emptyDownload: "This chat is empty, so there is nothing to download.", downloaded: "Transcript downloaded.",
@@ -36,7 +36,7 @@
       noSpeech: "I did not hear anything. Tap the mic and try again.",
       voiceLang: "Browser cannot recognise speech in this language. Try typing instead.",
       voiceError: "Voice input failed. Check your connection and try again.",
-      serverError: "Could not reach the server. Make sure the app is running.", newTitle: "CampusAI",
+      serverError: "Could not reach the server. Make sure the app is running.", newTitle: "OrbitAI",
       deleteChat: "Delete this chat", confirmDelete: "Delete this chat permanently?"
     },
     kn: {
@@ -45,10 +45,10 @@
       noCollegeHistory: "ಇನ್ನೂ ಕಾಲೇಜು ಚಾಟ್‌ಗಳಿಲ್ಲ", noPersonalHistory: "ಇನ್ನೂ ವೈಯಕ್ತಿಕ ಚಾಟ್‌ಗಳಿಲ್ಲ",
       language: "ಭಾಷೆ", modeCollege: "ಕಾಲೇಜು", modePersonal: "ವೈಯಕ್ತಿಕ",
       modeStatusCollege: "ಕಾಲೇಜು ಸಹಾಯಕ", modeStatusPersonal: "ವೈಯಕ್ತಿಕ ಸಹಾಯಕ",
-      placeholderCollege: "CampusAI ಅನ್ನು ಕೇಳಿ", placeholderPersonal: "ವೈಯಕ್ತಿಕ AI ಅನ್ನು ಕೇಳಿ",
+      placeholderCollege: "OrbitAI ಅನ್ನು ಕೇಳಿ", placeholderPersonal: "ವೈಯಕ್ತಿಕ AI ಅನ್ನು ಕೇಳಿ",
       clear: "ಚಾಟ್ ತೆರವುಗೊಳಿಸಿ", download: "ಡೌನ್‌ಲೋಡ್",
       speakOn: "ಓದಿ ಹೇಳು: ಆನ್", speakOff: "ಓದಿ ಹೇಳು: ಆಫ್",
-      welcomeKicker: "ನಮಸ್ಕಾರ, ನಾನು CampusAI!",
+      welcomeKicker: "ನಮಸ್ಕಾರ, ನಾನು OrbitAI!",
       welcomeCollegeL1: "ಇಂದು ನಾವು ಏನು", welcomeCollegeL2: "ಕಲಿಯೋಣ?",
       welcomePersonalL1: "ನಾನು ನಿಮಗೆ ಹೇಗೆ", welcomePersonalL2: "ಸಹಾಯ ಮಾಡಲಿ?",
       listening: "ಆಲಿಸುತ್ತಿದ್ದೇನೆ…", thinking: "ಆಲೋಚಿಸುತ್ತಿದ್ದೇನೆ…", speaking: "ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ…",
@@ -56,7 +56,7 @@
       thinkingBubble: "ನಿಮ್ಮ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಹುಡುಕುತ್ತಿದ್ದೇನೆ…",
       yourQuestion: "ನಿಮ್ಮ ಪ್ರಶ್ನೆ", answerLabel: "ಉತ್ತರ",
       copy: "ಕಾಪಿ", copied: "ಕಾಪಿ ಆಯಿತು", readAloud: "ಓದಿ ಹೇಳು",
-      talkWith: "CampusAI ಜೊತೆ ಮಾತನಾಡಿ", startVoice: "ವಾಯ್ಸ್ ಸ್ಟುಡಿಯೋ ಪ್ರಾರಂಭಿಸಿ",
+      talkWith: "OrbitAI ಜೊತೆ ಮಾತನಾಡಿ", startVoice: "ವಾಯ್ಸ್ ಸ್ಟುಡಿಯೋ ಪ್ರಾರಂಭಿಸಿ", pluginsLabel: "ಪ್ಲಗಿನ್‌ಗಳು", managePlugins: "ಪ್ಲಗಿನ್ ಸೇರಿಸಿ / ನಿರ್ವಹಿಸಿ",
       hintCollege: "ಕಾಲೇಜು FAQ", hintPersonal: "ವೈಯಕ್ತಿಕ AI",
       confirmClear: "ಈ ಚಾಟ್‌ನ ಎಲ್ಲಾ ಸಂದೇಶಗಳನ್ನು ಅಳಿಸಬೇಕೆ?", cleared: "ಚಾಟ್ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ.",
       emptyDownload: "ಈ ಚಾಟ್ ಖಾಲಿಯಾಗಿದೆ, ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಏನೂ ಇಲ್ಲ.", downloaded: "ಚಾಟ್ ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ.",
@@ -65,7 +65,7 @@
       noSpeech: "ಏನೂ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
       voiceLang: "ಈ ಭಾಷೆಯ ಧ್ವನಿ ಗುರುತಿಸಲಾಗುತ್ತಿಲ್ಲ.",
       voiceError: "ಧ್ವನಿ ಇನ್‌ಪುಟ್ ವಿಫಲವಾಯಿತು.",
-      serverError: "ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ.", newTitle: "CampusAI",
+      serverError: "ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ.", newTitle: "OrbitAI",
       deleteChat: "ಈ ಚಾಟ್ ಅಳಿಸಿ", confirmDelete: "ಈ ಚಾಟ್ ಅನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಬೇಕೆ?"
     },
     hi: {
@@ -74,10 +74,10 @@
       noCollegeHistory: "अभी कोई कॉलेज चैट नहीं", noPersonalHistory: "अभी कोई व्यक्तिगत चैट नहीं",
       language: "भाषा", modeCollege: "कॉलेज", modePersonal: "व्यक्तिगत",
       modeStatusCollege: "कॉलेज सहायक", modeStatusPersonal: "व्यक्तिगत सहायक",
-      placeholderCollege: "CampusAI से पूछें", placeholderPersonal: "पर्सनल AI से पूछें",
+      placeholderCollege: "OrbitAI से पूछें", placeholderPersonal: "पर्सनल AI से पूछें",
       clear: "चैट साफ़ करें", download: "डाउनलोड",
       speakOn: "पढ़कर सुनाएँ: चालू", speakOff: "पढ़कर सुनाएँ: बंद",
-      welcomeKicker: "नमस्ते, मैं CampusAI हूँ!",
+      welcomeKicker: "नमस्ते, मैं OrbitAI हूँ!",
       welcomeCollegeL1: "आज हम क्या", welcomeCollegeL2: "पढ़ने वाले हैं?",
       welcomePersonalL1: "आज मैं आपकी", welcomePersonalL2: "क्या मदद करूँ?",
       listening: "सुन रहा हूँ…", thinking: "सोच रहा हूँ…", speaking: "बोल रहा हूँ…",
@@ -85,7 +85,7 @@
       thinkingBubble: "आपके सवाल पर विचार कर रहा हूँ…",
       yourQuestion: "आपका प्रश्न", answerLabel: "उत्तर",
       copy: "कॉपी", copied: "कॉपी हुआ", readAloud: "सुनें",
-      talkWith: "CampusAI से बात करें", startVoice: "वॉइस स्टूडियो शुरू करें",
+      talkWith: "OrbitAI से बात करें", startVoice: "वॉइस स्टूडियो शुरू करें", pluginsLabel: "प्लगइन्स", managePlugins: "प्लगइन जोड़ें / प्रबंधित करें",
       hintCollege: "कॉलेज FAQ", hintPersonal: "पर्सनल AI",
       confirmClear: "इस चैट के सभी संदेश हटाएँ?", cleared: "चैट साफ़ हो गई।",
       emptyDownload: "यह चैट खाली है, डाउनलोड करने के लिए कुछ नहीं है।", downloaded: "चैट ट्रांसक्रिप्ट डाउनलोड हो गया।",
@@ -94,7 +94,7 @@
       noSpeech: "कुछ सुनाई नहीं दिया। फिर कोशिश करें।",
       voiceLang: "यह ब्राउज़र इस भाषा की आवाज़ नहीं पहचान सकता।",
       voiceError: "वॉइस इनपुट विफल रहा।",
-      serverError: "सर्वर तक नहीं पहुँच सके।", newTitle: "CampusAI",
+      serverError: "सर्वर तक नहीं पहुँच सके।", newTitle: "OrbitAI",
       deleteChat: "यह चैट हटाएँ", confirmDelete: "क्या यह चैट हमेशा के लिए हटानी है?"
     },
     mr: {
@@ -103,10 +103,10 @@
       noCollegeHistory: "अजून कॉलेज चॅट नाहीत", noPersonalHistory: "अजून वैयक्तिक चॅट नाहीत",
       language: "भाषा", modeCollege: "कॉलेज", modePersonal: "वैयक्तिक",
       modeStatusCollege: "कॉलेज सहाय्यक", modeStatusPersonal: "वैयक्तिक सहाय्यक",
-      placeholderCollege: "CampusAI ला विचारा", placeholderPersonal: "पर्सनल AI ला विचारा",
+      placeholderCollege: "OrbitAI ला विचारा", placeholderPersonal: "पर्सनल AI ला विचारा",
       clear: "चॅट साफ करा", download: "डाउनलोड",
       speakOn: "वाचून दाखवा: चालू", speakOff: "वाचून दाखवा: बंद",
-      welcomeKicker: "नमस्कार, मी CampusAI आहे!",
+      welcomeKicker: "नमस्कार, मी OrbitAI आहे!",
       welcomeCollegeL1: "आज आपण काय", welcomeCollegeL2: "अभ्यासणार आहोत?",
       welcomePersonalL1: "आज मी तुम्हाला", welcomePersonalL2: "कशी मदत करू?",
       listening: "ऐकत आहे…", thinking: "विचार करत आहे…", speaking: "बोलत आहे…",
@@ -114,7 +114,7 @@
       thinkingBubble: "तुमच्या प्रश्नाचे उत्तर शोधत आहे…",
       yourQuestion: "तुमचा प्रश्न", answerLabel: "उत्तर",
       copy: "कॉपी", copied: "कॉपी केले", readAloud: "ऐका",
-      talkWith: "CampusAI शी बोला", startVoice: "व्हॉइस स्टुडिओ सुरू करा",
+      talkWith: "OrbitAI शी बोला", startVoice: "व्हॉइस स्टुडिओ सुरू करा", pluginsLabel: "प्लगिन्स", managePlugins: "प्लगइन जोडा / व्यवस्थापित करा",
       hintCollege: "कॉलेज FAQ", hintPersonal: "पर्सनल AI",
       confirmClear: "या चॅटमधील सर्व संदेश काढायचे?", cleared: "चॅट साफ केली.",
       emptyDownload: "ही चॅट रिकामी आहे, डाउनलोड करण्यासाठी काही नाही.", downloaded: "चॅट ट्रान्सक्रिप्ट डाउनलोड झाले.",
@@ -123,7 +123,7 @@
       noSpeech: "काही ऐकू आले नाही. पुन्हा प्रयत्न करा.",
       voiceLang: "या भाषेतील आवाज ओळखता येत नाही.",
       voiceError: "व्हॉइस इनपुट अयशस्वी.",
-      serverError: "सर्व्हरशी संपर्क होऊ शकला नाही.", newTitle: "CampusAI",
+      serverError: "सर्व्हरशी संपर्क होऊ शकला नाही.", newTitle: "OrbitAI",
       deleteChat: "ही चॅट काढा", confirmDelete: "ही चॅट कायमची काढायची?"
     }
   };
@@ -149,6 +149,10 @@
     themeBtn: $("themeBtn"),
     themeBtnLabel: $("themeBtnLabel"),
     themeColorMeta: $("themeColorMeta"),
+    pluginsBtn: $("pluginsBtn"),
+    pluginsBtnLabel: $("pluginsBtnLabel"),
+    pluginsChipBtn: $("pluginsChipBtn"),
+    pluginsChipLabel: $("pluginsChipLabel"),
     speakBtn: $("speakBtn"),
     speakBtnLabel: $("speakBtnLabel"),
     downloadBtn: $("downloadBtn"),
@@ -185,6 +189,8 @@
     plusMcqBtn: $("plusMcqBtn"),
     plusVoiceBtn: $("plusVoiceBtn"),
     plusVoiceLabel: $("plusVoiceLabel"),
+    plusPluginsBtn: $("plusPluginsBtn"),
+    plusPluginsLabel: $("plusPluginsLabel"),
     plusNewChatBtn: $("plusNewChatBtn"),
     plusNewChatLabel: $("plusNewChatLabel"),
 
@@ -219,7 +225,42 @@
     voiceReplyPreview: $("voiceReplyPreview"),
     voiceTypeForm: $("voiceTypeForm"),
     voiceTypeInput: $("voiceTypeInput"),
-    voiceEndBtn: $("voiceEndBtn")
+    voiceEndBtn: $("voiceEndBtn"),
+
+    pluginsModal: $("pluginsModal"),
+    pluginsCloseBtn: $("pluginsCloseBtn"),
+    tabInstalledBtn: $("tabInstalledBtn"),
+    tabAddBtn: $("tabAddBtn"),
+    tabStoreBtn: $("tabStoreBtn"),
+    installedCount: $("installedCount"),
+    pluginPanelInstalled: $("pluginPanelInstalled"),
+    installedPluginsList: $("installedPluginsList"),
+    installedPluginsEmpty: $("installedPluginsEmpty"),
+    emptyGoStoreBtn: $("emptyGoStoreBtn"),
+    emptyGoAddBtn: $("emptyGoAddBtn"),
+    pluginFormPanel: $("pluginFormPanel"),
+    pluginEditId: $("pluginEditId"),
+    pluginJsonImportInput: $("pluginJsonImportInput"),
+    pluginImportBtn: $("pluginImportBtn"),
+    pluginNameInput: $("pluginNameInput"),
+    pluginSlugInput: $("pluginSlugInput"),
+    pluginKindSelect: $("pluginKindSelect"),
+    pluginScopeSelect: $("pluginScopeSelect"),
+    pluginDescInput: $("pluginDescInput"),
+    pluginPromptFields: $("pluginPromptFields"),
+    pluginInstructionsInput: $("pluginInstructionsInput"),
+    pluginAlwaysActiveInput: $("pluginAlwaysActiveInput"),
+    pluginKnowledgeFields: $("pluginKnowledgeFields"),
+    pluginKnowledgeInput: $("pluginKnowledgeInput"),
+    pluginWebhookFields: $("pluginWebhookFields"),
+    pluginUrlInput: $("pluginUrlInput"),
+    pluginMethodSelect: $("pluginMethodSelect"),
+    pluginHeadersInput: $("pluginHeadersInput"),
+    pluginFormFeedback: $("pluginFormFeedback"),
+    pluginCancelEditBtn: $("pluginCancelEditBtn"),
+    pluginSaveBtn: $("pluginSaveBtn"),
+    pluginPanelStore: $("pluginPanelStore"),
+    starterPluginsList: $("starterPluginsList")
   };
 
   // ------------------------------------------------------------ state
@@ -231,8 +272,13 @@
     mode: localStorage.getItem("mode") === "personal" ? "personal" : "college",
     speak: localStorage.getItem("speak") === "1",
     aiConfigured: false,
+    searchConfigured: false,
+    whatsappConfigured: false,
     modelName: "",
+    academicLabel: "",
     sessions: [],
+    plugins: [],
+    pluginCatalog: [],
     attachments: [],
     busy: false
   };
@@ -557,10 +603,12 @@
     el.downloadBtnLabel.textContent = t("download");
     el.talkWithLabel.textContent = t("talkWith");
     el.plusVoiceLabel.textContent = t("startVoice");
+    el.plusPluginsLabel.textContent = t("managePlugins");
     el.plusNewChatLabel.textContent = t("newChat");
     el.micBtn.setAttribute("aria-label", t("listening"));
     applyModeUI();
     updateSpeakButton();
+    updatePluginsBadge();
   }
 
   function updateSpeakButton() {
@@ -574,7 +622,182 @@
     if (!hasMessages) el.scrollBottomBtn.hidden = true;
   }
 
-  function addMessage(role, text, time, isTyping, attachments) {
+  function createResourceCards(resources) {
+    const box = document.createElement("div");
+    box.className = "resource-cards";
+    const hasPdfs = resources.some((r) => r && r.kind === "pdf");
+    const heading = document.createElement("div");
+    heading.className = "resource-cards-label";
+    heading.textContent = hasPdfs ? "Verified Study PDFs" : "Alternative Study Resources";
+    box.appendChild(heading);
+
+    resources.forEach((res) => {
+      if (!res || !res.url) return;
+      const card = document.createElement("div");
+      card.className = "resource-card";
+
+      const head = document.createElement("div");
+      head.className = "resource-card-head";
+      const titleWrap = document.createElement("div");
+
+      const title = document.createElement("div");
+      title.className = "resource-card-title";
+      title.textContent = res.title || "Study Resource";
+
+      const meta = document.createElement("div");
+      meta.className = "resource-card-meta";
+
+      const sourceLink = document.createElement("a");
+      sourceLink.className = "resource-source-pill";
+      sourceLink.href = res.url;
+      sourceLink.target = "_blank";
+      sourceLink.rel = "noopener noreferrer";
+      sourceLink.textContent = res.source || "Source";
+      sourceLink.title = res.url;
+      meta.appendChild(sourceLink);
+
+      if (res.kind === "pdf") {
+        const sizeBadge = document.createElement("span");
+        sizeBadge.textContent = res.size_label || "PDF";
+        meta.appendChild(sizeBadge);
+      }
+
+      titleWrap.append(title, meta);
+      head.appendChild(titleWrap);
+      card.appendChild(head);
+
+      if (res.description && res.kind !== "pdf") {
+        const desc = document.createElement("p");
+        desc.className = "resource-card-desc";
+        desc.textContent = res.description;
+        card.appendChild(desc);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "resource-card-actions";
+
+      if (res.kind === "pdf" && res.id) {
+        const viewUrl = `/api/resources/view/${encodeURIComponent(res.id)}?client_id=${encodeURIComponent(state.clientId)}`;
+        const dlUrl = `/api/resources/download/${encodeURIComponent(res.id)}?client_id=${encodeURIComponent(state.clientId)}`;
+
+        const viewBtn = document.createElement("a");
+        viewBtn.className = "resource-btn";
+        viewBtn.href = viewUrl;
+        viewBtn.target = "_blank";
+        viewBtn.rel = "noopener noreferrer";
+        viewBtn.textContent = "View PDF";
+
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "resource-btn";
+        dlBtn.href = dlUrl;
+        dlBtn.setAttribute("download", "");
+        dlBtn.textContent = "Download PDF";
+
+        const sumBtn = document.createElement("button");
+        sumBtn.type = "button";
+        sumBtn.className = "resource-btn resource-btn-primary";
+        sumBtn.textContent = "Summarize PDF";
+        sumBtn.addEventListener("click", () => summarizePdfResource(res, sumBtn));
+
+        const waBtn = document.createElement("button");
+        waBtn.type = "button";
+        waBtn.className = "resource-btn";
+        waBtn.textContent = "WhatsApp";
+        waBtn.title = "Send PDF via WhatsApp Cloud API";
+        waBtn.addEventListener("click", () => sendResourceWhatsApp(res, waBtn));
+
+        actions.append(viewBtn, dlBtn, sumBtn, waBtn);
+      } else {
+        const openBtn = document.createElement("a");
+        openBtn.className = "resource-btn";
+        openBtn.href = res.url;
+        openBtn.target = "_blank";
+        openBtn.rel = "noopener noreferrer";
+        openBtn.textContent = "Open Resource \u2197";
+        actions.appendChild(openBtn);
+      }
+
+      card.appendChild(actions);
+      box.appendChild(card);
+    });
+    return box;
+  }
+
+  async function summarizePdfResource(res, btn) {
+    if (!res || !res.id || state.busy) return;
+    if (!state.sessionId) await createSession();
+    state.busy = true;
+    btn.disabled = true;
+    const origText = btn.textContent;
+    btn.textContent = "Summarizing\u2026";
+    setStatus("");
+    applyModeUI();
+
+    addMessage("user", `Summarize PDF: ${res.title}`);
+    const typing = addMessage("bot", "", null, true);
+
+    try {
+      const resp = await api("/api/resources/summarize", {
+        method: "POST",
+        body: { session_id: state.sessionId, resource_id: res.id, lang: state.lang }
+      });
+      const data = await resp.json();
+      typing.remove();
+      if (!resp.ok) {
+        setStatus(data.error || t("serverError"), true);
+        return;
+      }
+      addMessage("bot", data.reply);
+      speakText(data.reply);
+      await refreshSessions();
+    } catch (e) {
+      typing.remove();
+      setStatus(t("serverError"), true);
+    } finally {
+      state.busy = false;
+      btn.disabled = false;
+      btn.textContent = origText;
+      applyModeUI();
+      syncComposerActionBtn();
+    }
+  }
+
+  async function sendResourceWhatsApp(res, btn) {
+    if (!res || !res.id) return;
+    btn.disabled = true;
+    try {
+      const stResp = await api("/api/whatsapp/status");
+      const st = await stResp.json();
+      state.whatsappConfigured = !!st.ready;
+      if (!st.ready) {
+        if (st.bridge && st.bridge.hasQr) {
+          setStatus("Scan WhatsApp QR at http://127.0.0.1:3001/qr first, then click WhatsApp.", true);
+        } else {
+          setStatus("Start whatsapp-bridge (node whatsapp-bridge/index.js) and scan QR, or configure WhatsApp Cloud API.", true);
+        }
+        return;
+      }
+      const phone = window.prompt("Enter WhatsApp number with country code (e.g. 919876543210):");
+      if (!phone || !phone.trim()) return;
+      if (!state.sessionId) await createSession();
+      const resp = await api("/api/resources/send-whatsapp", {
+        method: "POST",
+        body: { session_id: state.sessionId, resource_id: res.id, phone: phone.trim() }
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setStatus(data.error || "WhatsApp send failed.", true);
+      } else {
+        setStatus(data.message || "Sent via WhatsApp!");
+      }
+    } catch (e) {
+      setStatus(t("serverError"), true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function addMessage(role, text, time, isTyping, attachments, pluginsUsed, resources, academicLabel) {
     setChatSurface(true);
     const wrap = document.createElement("div");
     wrap.className = "msg " + role;
@@ -619,7 +842,7 @@
     } else {
       const head = document.createElement("div");
       head.className = "bot-head";
-      head.innerHTML = `<span class="bot-avatar">${STAR_SVG}</span><div><div class="bot-name">CampusAI</div><div class="bot-sub">${t("answerLabel")}</div></div>`;
+      head.innerHTML = `<span class="bot-avatar">${STAR_SVG}</span><div><div class="bot-name">OrbitAI</div><div class="bot-sub">${t("answerLabel")}</div></div>`;
 
       const bubble = document.createElement("div");
       bubble.className = "bubble";
@@ -659,7 +882,29 @@
         stamp.textContent = nowLabel(time);
 
         actions.append(copyBtn, readBtn, stamp);
-        wrap.append(head, bubble, actions);
+        wrap.append(head);
+        if (academicLabel) {
+          const acadChip = document.createElement("div");
+          acadChip.className = "msg-academic-chip";
+          acadChip.textContent = academicLabel;
+          wrap.appendChild(acadChip);
+        }
+        wrap.append(bubble);
+        if (Array.isArray(resources) && resources.length) {
+          wrap.appendChild(createResourceCards(resources));
+        }
+        if (Array.isArray(pluginsUsed) && pluginsUsed.length) {
+          const badgeRow = document.createElement("div");
+          badgeRow.className = "msg-plugin-badges";
+          pluginsUsed.forEach((pName) => {
+            const b = document.createElement("span");
+            b.className = "msg-plugin-badge";
+            b.textContent = "Plugin: " + pName;
+            badgeRow.appendChild(b);
+          });
+          wrap.appendChild(badgeRow);
+        }
+        wrap.appendChild(actions);
       }
     }
 
@@ -739,6 +984,8 @@
       const res = await api("/api/config");
       const cfg = await res.json();
       state.aiConfigured = !!cfg.ai_configured;
+      state.searchConfigured = !!cfg.search_configured;
+      state.whatsappConfigured = !!cfg.whatsapp_configured;
       state.modelName = cfg.model || "";
     } catch (e) { /* ignore */ }
   }
@@ -765,10 +1012,11 @@
     state.sessionId = id;
     localStorage.setItem("sessionId", id);
     el.messages.innerHTML = "";
+    state.academicLabel = (!Array.isArray(data) && data.academic_label) ? data.academic_label : "";
     if (!msgs.length) {
       showWelcome();
     } else {
-      msgs.forEach((m) => addMessage(m.role, m.text, m.created_at));
+      msgs.forEach((m) => addMessage(m.role, m.text, m.created_at, false, null, null, m.resources));
     }
     setStatus("");
     await refreshSessions();
@@ -880,7 +1128,8 @@
         if (!el.messages.children.length) showWelcome();
         return null;
       } else {
-        addMessage("bot", data.reply);
+        if (data.academic_label) state.academicLabel = data.academic_label;
+        addMessage("bot", data.reply, null, false, null, data.plugins_used, data.resources, data.academic_label);
         if (!opts.silentSpeak) speakText(data.reply);
         await refreshSessions();
         return data.reply;
@@ -1228,6 +1477,7 @@
     if (e.key === "Escape") {
       closePopovers();
       closeDrawer();
+      closePluginsModal();
     }
   });
 
@@ -1262,7 +1512,27 @@
   });
 
   el.plusVoiceBtn.addEventListener("click", openVoiceStudio);
+  el.plusPluginsBtn.addEventListener("click", () => { closePopovers(); openPluginsModal("installed"); });
   el.plusNewChatBtn.addEventListener("click", async () => { closePopovers(); await startFreshChat(); });
+
+  el.pluginsBtn.addEventListener("click", () => { closePopovers(); openPluginsModal("installed"); });
+  el.pluginsChipBtn.addEventListener("click", () => { closePopovers(); openPluginsModal("installed"); });
+  el.pluginsCloseBtn.addEventListener("click", closePluginsModal);
+  el.pluginsModal.addEventListener("click", (e) => { if (e.target === el.pluginsModal) closePluginsModal(); });
+  el.tabInstalledBtn.addEventListener("click", () => setPluginTab("installed"));
+  el.tabAddBtn.addEventListener("click", () => setPluginTab("add"));
+  el.tabStoreBtn.addEventListener("click", () => setPluginTab("store"));
+  el.emptyGoStoreBtn.addEventListener("click", () => setPluginTab("store"));
+  el.emptyGoAddBtn.addEventListener("click", () => { resetPluginForm(); setPluginTab("add"); });
+  el.pluginKindSelect.addEventListener("change", syncPluginKindFields);
+  el.pluginCancelEditBtn.addEventListener("click", () => { resetPluginForm(); setPluginTab("installed"); });
+  el.pluginFormPanel.addEventListener("submit", submitPluginForm);
+  el.pluginImportBtn.addEventListener("click", () => el.pluginJsonImportInput.click());
+  el.pluginJsonImportInput.addEventListener("change", () => {
+    const file = el.pluginJsonImportInput.files?.[0];
+    el.pluginJsonImportInput.value = "";
+    if (file) importPluginJsonFile(file);
+  });
 
   el.clearBtn.addEventListener("click", clearChat);
   el.downloadBtn.addEventListener("click", downloadChat);
@@ -1312,6 +1582,379 @@
     await refreshSessions();
   });
 
+  // ------------------------------------------------------------ plugins
+  const KIND_LABELS = { prompt: "Skill", knowledge: "Knowledge", webhook: "Webhook" };
+  const SCOPE_LABELS = { both: "College & Personal", college: "College", personal: "Personal" };
+
+  function updatePluginsBadge() {
+    const activeCount = state.plugins.filter((p) => p.enabled).length;
+    const totalCount = state.plugins.length;
+    const base = t("pluginsLabel");
+    if (el.pluginsBtnLabel) {
+      el.pluginsBtnLabel.textContent = activeCount ? `${base} · ${activeCount}` : base;
+    }
+    if (el.pluginsChipLabel) {
+      el.pluginsChipLabel.textContent = activeCount ? `${base} (${activeCount})` : base;
+    }
+    if (el.pluginsChipBtn) {
+      el.pluginsChipBtn.classList.toggle("has-active", activeCount > 0);
+    }
+    if (el.installedCount) {
+      el.installedCount.textContent = String(totalCount);
+    }
+  }
+
+  function setPluginFeedback(msg, kind) {
+    el.pluginFormFeedback.textContent = msg || "";
+    el.pluginFormFeedback.className = "modal-feedback" + (kind ? " " + kind : "");
+  }
+
+  function syncPluginKindFields() {
+    const kind = el.pluginKindSelect.value;
+    el.pluginPromptFields.hidden = kind !== "prompt";
+    el.pluginKnowledgeFields.hidden = kind !== "knowledge";
+    el.pluginWebhookFields.hidden = kind !== "webhook";
+  }
+
+  function setPluginTab(tab) {
+    const isInstalled = tab === "installed";
+    const isAdd = tab === "add";
+    const isStore = tab === "store";
+    el.tabInstalledBtn.classList.toggle("is-active", isInstalled);
+    el.tabAddBtn.classList.toggle("is-active", isAdd);
+    el.tabStoreBtn.classList.toggle("is-active", isStore);
+    el.tabInstalledBtn.setAttribute("aria-selected", isInstalled ? "true" : "false");
+    el.tabAddBtn.setAttribute("aria-selected", isAdd ? "true" : "false");
+    el.tabStoreBtn.setAttribute("aria-selected", isStore ? "true" : "false");
+    el.pluginPanelInstalled.hidden = !isInstalled;
+    el.pluginFormPanel.hidden = !isAdd;
+    el.pluginPanelStore.hidden = !isStore;
+  }
+
+  function resetPluginForm() {
+    el.pluginEditId.value = "";
+    el.pluginNameInput.value = "";
+    el.pluginSlugInput.value = "";
+    el.pluginKindSelect.value = "prompt";
+    el.pluginScopeSelect.value = "both";
+    el.pluginDescInput.value = "";
+    el.pluginInstructionsInput.value = "";
+    el.pluginAlwaysActiveInput.checked = true;
+    el.pluginKnowledgeInput.value = "";
+    el.pluginUrlInput.value = "";
+    el.pluginMethodSelect.value = "GET";
+    el.pluginHeadersInput.value = "";
+    el.pluginSaveBtn.textContent = "Add Plugin";
+    el.pluginCancelEditBtn.hidden = true;
+    setPluginFeedback("");
+    syncPluginKindFields();
+  }
+
+  function fillPluginForm(p) {
+    const cfg = p.config || {};
+    el.pluginEditId.value = p.id || "";
+    el.pluginNameInput.value = p.name || "";
+    el.pluginSlugInput.value = p.slug || "";
+    el.pluginKindSelect.value = p.kind || "prompt";
+    el.pluginScopeSelect.value = cfg.mode_scope || "both";
+    el.pluginDescInput.value = p.description || "";
+    el.pluginInstructionsInput.value = cfg.instructions || "";
+    el.pluginAlwaysActiveInput.checked = cfg.always_active !== false;
+    el.pluginKnowledgeInput.value = cfg.content || "";
+    el.pluginUrlInput.value = cfg.url || "";
+    el.pluginMethodSelect.value = cfg.method || "GET";
+    el.pluginHeadersInput.value = cfg.headers && Object.keys(cfg.headers).length ? JSON.stringify(cfg.headers) : "";
+    el.pluginSaveBtn.textContent = p.id ? "Save Changes" : "Add Plugin";
+    el.pluginCancelEditBtn.hidden = !p.id;
+    setPluginFeedback("");
+    syncPluginKindFields();
+  }
+
+  function insertPluginCommand(slug) {
+    closePluginsModal();
+    el.input.value = "/" + slug + " ";
+    autoResizeInput();
+    syncComposerActionBtn();
+    el.input.focus();
+  }
+
+  function exportPluginJson(p) {
+    const payload = {
+      name: p.name,
+      slug: p.slug,
+      kind: p.kind,
+      description: p.description,
+      config: p.config || {},
+      enabled: !!p.enabled
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = (p.slug || "plugin") + ".orbit-plugin.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function renderInstalledPlugins() {
+    el.installedPluginsList.innerHTML = "";
+    el.installedPluginsEmpty.hidden = state.plugins.length > 0;
+    state.plugins.forEach((p) => {
+      const card = document.createElement("div");
+      card.className = "plugin-card";
+
+      const main = document.createElement("div");
+      main.className = "plugin-card-main";
+
+      const top = document.createElement("div");
+      top.className = "plugin-card-top";
+
+      const name = document.createElement("span");
+      name.className = "plugin-card-name";
+      name.textContent = p.name;
+
+      const kindBadge = document.createElement("span");
+      kindBadge.className = "plugin-kind-badge";
+      kindBadge.textContent = KIND_LABELS[p.kind] || p.kind;
+
+      const slugBtn = document.createElement("button");
+      slugBtn.type = "button";
+      slugBtn.className = "plugin-slug-btn";
+      slugBtn.textContent = "/" + p.slug;
+      slugBtn.title = "Insert /" + p.slug + " into chat";
+      slugBtn.addEventListener("click", () => insertPluginCommand(p.slug));
+
+      const scope = document.createElement("span");
+      scope.className = "plugin-scope-badge";
+      const cfg = p.config || {};
+      scope.textContent = SCOPE_LABELS[cfg.mode_scope || "both"] || "College & Personal";
+
+      top.append(name, kindBadge, slugBtn, scope);
+      main.appendChild(top);
+
+      const desc = document.createElement("p");
+      desc.className = "plugin-card-desc";
+      desc.textContent = p.description || (
+        p.kind === "webhook"
+          ? cfg.url
+          : (cfg.instructions || cfg.content || "").slice(0, 120)
+      );
+      main.appendChild(desc);
+
+      const controls = document.createElement("div");
+      controls.className = "plugin-card-controls";
+
+      const switchLabel = document.createElement("label");
+      switchLabel.className = "plugin-switch";
+      switchLabel.title = p.enabled ? "Disable plugin" : "Enable plugin";
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = !!p.enabled;
+      chk.addEventListener("change", () => togglePlugin(p.id, chk.checked));
+      const track = document.createElement("span");
+      track.className = "plugin-switch-track";
+      switchLabel.append(chk, track);
+
+      const btns = document.createElement("div");
+      btns.className = "plugin-card-btns";
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "btn-ghost btn-sm";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", () => { fillPluginForm(p); setPluginTab("add"); });
+
+      const exportBtn = document.createElement("button");
+      exportBtn.type = "button";
+      exportBtn.className = "btn-ghost btn-sm";
+      exportBtn.textContent = "Export";
+      exportBtn.addEventListener("click", () => exportPluginJson(p));
+
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "btn-ghost-danger btn-sm";
+      delBtn.textContent = "Remove";
+      delBtn.addEventListener("click", () => deletePlugin(p.id));
+
+      btns.append(editBtn, exportBtn, delBtn);
+      controls.append(switchLabel, btns);
+      card.append(main, controls);
+      el.installedPluginsList.appendChild(card);
+    });
+  }
+
+  function renderStarterStore() {
+    el.starterPluginsList.innerHTML = "";
+    const installedSlugs = new Set(state.plugins.map((p) => p.slug));
+    state.pluginCatalog.forEach((tpl) => {
+      const card = document.createElement("div");
+      card.className = "plugin-card";
+
+      const main = document.createElement("div");
+      main.className = "plugin-card-main";
+
+      const top = document.createElement("div");
+      top.className = "plugin-card-top";
+
+      const name = document.createElement("span");
+      name.className = "plugin-card-name";
+      name.textContent = tpl.name;
+
+      const kindBadge = document.createElement("span");
+      kindBadge.className = "plugin-kind-badge";
+      kindBadge.textContent = KIND_LABELS[tpl.kind] || tpl.kind;
+
+      const slugBadge = document.createElement("span");
+      slugBadge.className = "plugin-scope-badge";
+      slugBadge.textContent = "/" + tpl.slug;
+
+      top.append(name, kindBadge, slugBadge);
+
+      const desc = document.createElement("p");
+      desc.className = "plugin-card-desc";
+      desc.textContent = tpl.description;
+
+      main.append(top, desc);
+
+      const controls = document.createElement("div");
+      controls.className = "plugin-card-controls";
+      const addBtn = document.createElement("button");
+      addBtn.type = "button";
+      const alreadyAdded = installedSlugs.has(tpl.slug);
+      addBtn.className = alreadyAdded ? "btn-ghost btn-sm" : "btn-primary-pill btn-sm";
+      addBtn.textContent = alreadyAdded ? "Added ✓" : "+ Add";
+      addBtn.disabled = alreadyAdded;
+      addBtn.addEventListener("click", () => installStarterPlugin(tpl.template_id));
+
+      controls.appendChild(addBtn);
+      card.append(main, controls);
+      el.starterPluginsList.appendChild(card);
+    });
+  }
+
+  async function refreshPlugins() {
+    try {
+      const res = await api("/api/plugins");
+      if (!res.ok) return;
+      const data = await res.json();
+      state.plugins = data.plugins || [];
+      state.pluginCatalog = data.catalog || [];
+      updatePluginsBadge();
+      renderInstalledPlugins();
+      renderStarterStore();
+    } catch (e) { /* ignore */ }
+  }
+
+  function openPluginsModal(initialTab) {
+    el.pluginsModal.hidden = false;
+    setPluginTab(initialTab || "installed");
+    refreshPlugins();
+  }
+
+  function closePluginsModal() {
+    if (el.pluginsModal) el.pluginsModal.hidden = true;
+  }
+
+  async function installStarterPlugin(templateId) {
+    const res = await api("/api/plugins", { method: "POST", body: { template_id: templateId } });
+    const data = await res.json();
+    if (!res.ok) {
+      setStatus(data.error || "Could not install plugin.", true);
+      return;
+    }
+    await refreshPlugins();
+    setStatus(`Added plugin: ${data.plugin.name}`);
+  }
+
+  async function togglePlugin(id, enabled) {
+    const res = await api("/api/plugins/" + id + "/toggle", { method: "POST", body: { enabled } });
+    if (res.ok) await refreshPlugins();
+  }
+
+  async function deletePlugin(id) {
+    const res = await api("/api/plugins/" + id, { method: "DELETE" });
+    if (res.ok) await refreshPlugins();
+  }
+
+  async function submitPluginForm(e) {
+    e.preventDefault();
+    const editId = el.pluginEditId.value.trim();
+    const kind = el.pluginKindSelect.value;
+    const scope = el.pluginScopeSelect.value;
+    let config = { mode_scope: scope };
+
+    if (kind === "prompt") {
+      config.instructions = el.pluginInstructionsInput.value.trim();
+      config.always_active = el.pluginAlwaysActiveInput.checked;
+    } else if (kind === "knowledge") {
+      config.content = el.pluginKnowledgeInput.value.trim();
+    } else {
+      config.url = el.pluginUrlInput.value.trim();
+      config.method = el.pluginMethodSelect.value;
+      const rawHeaders = el.pluginHeadersInput.value.trim();
+      if (rawHeaders) {
+        try {
+          config.headers = JSON.parse(rawHeaders);
+        } catch (err) {
+          setPluginFeedback("Headers must be valid JSON (e.g. {\"Accept\": \"application/json\"}).", "error");
+          return;
+        }
+      }
+    }
+
+    const payload = {
+      name: el.pluginNameInput.value.trim(),
+      slug: el.pluginSlugInput.value.trim(),
+      kind,
+      description: el.pluginDescInput.value.trim(),
+      config,
+      enabled: true
+    };
+
+    el.pluginSaveBtn.disabled = true;
+    setPluginFeedback("");
+    try {
+      const res = await api(editId ? "/api/plugins/" + editId : "/api/plugins", {
+        method: editId ? "PUT" : "POST",
+        body: payload
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPluginFeedback(data.error || "Could not save plugin.", "error");
+        return;
+      }
+      resetPluginForm();
+      await refreshPlugins();
+      setPluginTab("installed");
+      setStatus(`Saved plugin: ${data.plugin.name}`);
+    } catch (err) {
+      setPluginFeedback(t("serverError"), "error");
+    } finally {
+      el.pluginSaveBtn.disabled = false;
+    }
+  }
+
+  async function importPluginJsonFile(file) {
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const res = await api("/api/plugins", { method: "POST", body: parsed });
+      const data = await res.json();
+      if (!res.ok) {
+        setPluginFeedback(data.error || "Invalid plugin JSON.", "error");
+        return;
+      }
+      resetPluginForm();
+      await refreshPlugins();
+      setPluginTab("installed");
+      setStatus(`Imported plugin: ${data.plugin.name}`);
+    } catch (err) {
+      setPluginFeedback("Could not read JSON file: " + err.message, "error");
+    }
+  }
+
   // ------------------------------------------------------------ start
   (async function init() {
     applyThemeUI();
@@ -1320,6 +1963,7 @@
     applyLanguageText();
     syncComposerActionBtn();
     await refreshConfig();
+    await refreshPlugins();
     showWelcome();
     await refreshSessions();
 
