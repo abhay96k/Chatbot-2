@@ -33,5 +33,20 @@ cleanup() {
 }
 trap cleanup INT TERM EXIT
 
+# Wait briefly for Express port 3001 to start listening before gunicorn serves requests
+python3 - <<'PY'
+import socket, time, os
+port = int(os.environ.get("WA_SERVICE_PORT", "3001"))
+for _ in range(16):
+    s = socket.socket()
+    try:
+        s.connect(("127.0.0.1", port))
+        s.close()
+        break
+    except OSError:
+        s.close()
+        time.sleep(0.5)
+PY
+
 echo "[OrbitAI Cloud] Starting OrbitAI Gunicorn server on 0.0.0.0:${PORT}..."
 exec gunicorn --bind "0.0.0.0:${PORT}" --workers 1 --threads 8 --timeout 120 app:app

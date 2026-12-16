@@ -14,9 +14,24 @@ load_dotenv(os.path.join(BASE_DIR, ".env"), override=False)
 GRAPH_API_VERSION = "v20.0"
 
 
+def _bridge_config_issue():
+    explicit = (os.getenv("WA_SERVICE_URL") or os.getenv("WHATSAPP_BRIDGE_URL") or "").strip().rstrip("/")
+    if explicit:
+        if "<" in explicit or ">" in explicit:
+            return "WA_SERVICE_URL still contains a placeholder (<...>). Replace it with your live HTTPS whatsapp-service URL."
+        if os.getenv("VERCEL") and any(h in explicit.lower() for h in ("127.0.0.1", "localhost", "0.0.0.0")):
+            return (
+                "WA_SERVICE_URL on Vercel cannot point to 127.0.0.1 or localhost. "
+                "Set WA_SERVICE_URL to a public HTTPS whatsapp-service URL (or deploy on Render Docker)."
+            )
+    return None
+
+
 def get_bridge_url():
     explicit = (os.getenv("WA_SERVICE_URL") or os.getenv("WHATSAPP_BRIDGE_URL") or "").strip().rstrip("/")
     if explicit:
+        if _bridge_config_issue():
+            return ""
         return explicit
     # Auto-detect local bridge when running on local machine (not serverless/cloud)
     if os.getenv("VERCEL") or os.getenv("RENDER"):
@@ -43,7 +58,7 @@ def _service_headers():
 def _service_request(method, path, payload=None, timeout=4):
     bridge = get_bridge_url()
     if not bridge:
-        return None, "Local WhatsApp service URL is not configured."
+        return None, _bridge_config_issue() or "WhatsApp service URL is not configured for this deployment."
     try:
         resp = requests.request(
             method,
