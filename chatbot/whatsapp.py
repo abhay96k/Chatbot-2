@@ -204,7 +204,7 @@ def send_resource_message(to_phone, resource, pdf_bytes=None):
                 "Scan the QR code at http://127.0.0.1:3001/qr first."
             )
         return False, (
-            "WhatsApp is not connected. Start whatsapp-bridge (node whatsapp-bridge/index.js) "
+            "WhatsApp is not connected. Start whatsapp-service (or configure WA_SERVICE_URL) "
             "and scan QR, or set WHATSAPP_TOKEN & WHATSAPP_PHONE_NUMBER_ID on the server."
         )
 

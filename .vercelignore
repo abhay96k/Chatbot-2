@@ -1,0 +1,8 @@
+whatsapp-service/
+Dockerfile
+start_cloud.sh
+render.yaml
+instance/
+venv/
+__pycache__/
+.env

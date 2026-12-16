@@ -835,7 +835,7 @@
         if (st.bridge && st.bridge.hasQr) {
           setStatus("Scan WhatsApp QR at http://127.0.0.1:3001/qr first, then click WhatsApp.", true);
         } else {
-          setStatus("Start whatsapp-bridge (node whatsapp-bridge/index.js) and scan QR, or configure WhatsApp Cloud API.", true);
+          setStatus("Start whatsapp-service and scan QR in WhatsApp settings, or configure WhatsApp Cloud API.", true);
         }
         return;
       }

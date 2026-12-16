@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: orbitai-chatbot
+    runtime: docker
+    plan: starter
+    autoDeploy: true
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: WA_SERVICE_SECRET
+        generateValue: true
+      - key: WA_SERVICE_URL
+        value: http://127.0.0.1:3001
+      - key: CHROME_EXECUTABLE_PATH
+        value: /usr/bin/chromium
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+    disk:
+      name: orbitai-data
+      mountPath: /var/data
+      sizeGB: 1
