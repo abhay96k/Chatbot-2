@@ -75,6 +75,29 @@ def _append_search_sections(lines, search_context):
             f"{active_pdf['text_excerpt'][:18000]}"
         )
 
+    wa_ctx = search_context.get("wa_context")
+    if wa_ctx and (wa_ctx.get("messages") or wa_ctx.get("media_cards")):
+        lines.append(
+            "\nAuthorized WhatsApp College Group Context (RAG):\n"
+            "CITATION RULE: When answering using these WhatsApp group updates or shared files, "
+            "ALWAYS cite the exact Group Name, Sender, and original Message Date/Time."
+        )
+        for m in wa_ctx.get("messages") or []:
+            lines.append(
+                f"- [Group: {m.get('group_name')} | Date: {m.get('sent_at')} | "
+                f"Sender: {m.get('sender_name')} | Category: {m.get('category')}]: {m.get('body')}"
+            )
+        for card in wa_ctx.get("media_cards") or []:
+            lines.append(
+                f"- [Shared Group File: {card.get('title')} | Group: {card.get('group_name')} | "
+                f"Date: {card.get('sent_at')} | Sender: {card.get('sender_name')}]"
+            )
+        for ex in wa_ctx.get("media_excerpts") or []:
+            lines.append(
+                f"  Extracted PDF text from {ex['title']} ({ex['group_name']}, {ex['sent_at']}): "
+                f"{ex['excerpt']}"
+            )
+
 
 def _build_system_instruction(
     mode, lang_name, college_info=None, faq_context=None, plugin_context=None, search_context=None

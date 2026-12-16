@@ -151,6 +151,7 @@
     themeColorMeta: $("themeColorMeta"),
     pluginsBtn: $("pluginsBtn"),
     pluginsBtnLabel: $("pluginsBtnLabel"),
+    waSettingsBtn: $("waSettingsBtn"),
     pluginsChipBtn: $("pluginsChipBtn"),
     pluginsChipLabel: $("pluginsChipLabel"),
     speakBtn: $("speakBtn"),
@@ -191,6 +192,7 @@
     plusVoiceLabel: $("plusVoiceLabel"),
     plusPluginsBtn: $("plusPluginsBtn"),
     plusPluginsLabel: $("plusPluginsLabel"),
+    plusWaBtn: $("plusWaBtn"),
     plusNewChatBtn: $("plusNewChatBtn"),
     plusNewChatLabel: $("plusNewChatLabel"),
 
@@ -260,7 +262,29 @@
     pluginCancelEditBtn: $("pluginCancelEditBtn"),
     pluginSaveBtn: $("pluginSaveBtn"),
     pluginPanelStore: $("pluginPanelStore"),
-    starterPluginsList: $("starterPluginsList")
+    starterPluginsList: $("starterPluginsList"),
+
+    waModal: $("waModal"),
+    waCloseBtn: $("waCloseBtn"),
+    waConnBadge: $("waConnBadge"),
+    waMetaText: $("waMetaText"),
+    waQrBox: $("waQrBox"),
+    waQrImg: $("waQrImg"),
+    waRefreshGroupsBtn: $("waRefreshGroupsBtn"),
+    waResyncBtn: $("waResyncBtn"),
+    waDisconnectBtn: $("waDisconnectBtn"),
+    waReconnectBtn: $("waReconnectBtn"),
+    waFeedback: $("waFeedback"),
+    waTabGroupsBtn: $("waTabGroupsBtn"),
+    waTabFeedBtn: $("waTabFeedBtn"),
+    waGroupsPanel: $("waGroupsPanel"),
+    waGroupsList: $("waGroupsList"),
+    waGroupsEmpty: $("waGroupsEmpty"),
+    waSaveAuthBtn: $("waSaveAuthBtn"),
+    waFeedPanel: $("waFeedPanel"),
+    waFilterRow: $("waFilterRow"),
+    waFeedMediaList: $("waFeedMediaList"),
+    waFeedMsgsList: $("waFeedMsgsList")
   };
 
   // ------------------------------------------------------------ state
@@ -625,10 +649,10 @@
   function createResourceCards(resources) {
     const box = document.createElement("div");
     box.className = "resource-cards";
-    const hasPdfs = resources.some((r) => r && r.kind === "pdf");
+    const hasPdfs = resources.some((r) => r && (r.kind === "pdf" || r.kind === "wa_pdf"));
     const heading = document.createElement("div");
     heading.className = "resource-cards-label";
-    heading.textContent = hasPdfs ? "Verified Study PDFs" : "Alternative Study Resources";
+    heading.textContent = hasPdfs ? "Verified Study PDFs & Group Documents" : "Alternative Study Resources";
     box.appendChild(heading);
 
     resources.forEach((res) => {
@@ -647,16 +671,27 @@
       const meta = document.createElement("div");
       meta.className = "resource-card-meta";
 
+      const isWaMedia = res.kind === "wa_pdf" || res.kind === "wa_doc" || res.kind === "wa_image";
+      const viewHref = isWaMedia
+        ? `/api/whatsapp/media/${encodeURIComponent(res.id)}?view=1&client_id=${encodeURIComponent(state.clientId)}`
+        : res.url;
+
       const sourceLink = document.createElement("a");
       sourceLink.className = "resource-source-pill";
-      sourceLink.href = res.url;
+      sourceLink.href = viewHref;
       sourceLink.target = "_blank";
       sourceLink.rel = "noopener noreferrer";
       sourceLink.textContent = res.source || "Source";
-      sourceLink.title = res.url;
+      sourceLink.title = res.source || res.url;
       meta.appendChild(sourceLink);
 
-      if (res.kind === "pdf") {
+      if (res.sent_at) {
+        const dateSpan = document.createElement("span");
+        dateSpan.textContent = res.sent_at;
+        meta.appendChild(dateSpan);
+      }
+
+      if (res.kind === "pdf" || isWaMedia) {
         const sizeBadge = document.createElement("span");
         sizeBadge.textContent = res.size_label || "PDF";
         meta.appendChild(sizeBadge);
@@ -666,7 +701,7 @@
       head.appendChild(titleWrap);
       card.appendChild(head);
 
-      if (res.description && res.kind !== "pdf") {
+      if (res.description && res.kind !== "pdf" && !isWaMedia) {
         const desc = document.createElement("p");
         desc.className = "resource-card-desc";
         desc.textContent = res.description;
@@ -703,10 +738,37 @@
         waBtn.type = "button";
         waBtn.className = "resource-btn";
         waBtn.textContent = "WhatsApp";
-        waBtn.title = "Send PDF via WhatsApp Cloud API";
+        waBtn.title = "Send PDF via WhatsApp";
         waBtn.addEventListener("click", () => sendResourceWhatsApp(res, waBtn));
 
         actions.append(viewBtn, dlBtn, sumBtn, waBtn);
+      } else if (isWaMedia && res.id) {
+        const viewUrl = `/api/whatsapp/media/${encodeURIComponent(res.id)}?view=1&client_id=${encodeURIComponent(state.clientId)}`;
+        const dlUrl = `/api/whatsapp/media/${encodeURIComponent(res.id)}?download=1&client_id=${encodeURIComponent(state.clientId)}`;
+
+        const viewBtn = document.createElement("a");
+        viewBtn.className = "resource-btn";
+        viewBtn.href = viewUrl;
+        viewBtn.target = "_blank";
+        viewBtn.rel = "noopener noreferrer";
+        viewBtn.textContent = res.kind === "wa_pdf" ? "View PDF" : "View File";
+
+        const dlBtn = document.createElement("a");
+        dlBtn.className = "resource-btn";
+        dlBtn.href = dlUrl;
+        dlBtn.setAttribute("download", "");
+        dlBtn.textContent = res.kind === "wa_pdf" ? "Download PDF" : "Download";
+
+        actions.append(viewBtn, dlBtn);
+
+        if (res.kind === "wa_pdf") {
+          const sumBtn = document.createElement("button");
+          sumBtn.type = "button";
+          sumBtn.className = "resource-btn resource-btn-primary";
+          sumBtn.textContent = "Summarize PDF";
+          sumBtn.addEventListener("click", () => summarizePdfResource(res, sumBtn));
+          actions.appendChild(sumBtn);
+        }
       } else {
         const openBtn = document.createElement("a");
         openBtn.className = "resource-btn";
@@ -1478,6 +1540,7 @@
       closePopovers();
       closeDrawer();
       closePluginsModal();
+      closeWaModal();
     }
   });
 
@@ -1513,9 +1576,27 @@
 
   el.plusVoiceBtn.addEventListener("click", openVoiceStudio);
   el.plusPluginsBtn.addEventListener("click", () => { closePopovers(); openPluginsModal("installed"); });
+  el.plusWaBtn.addEventListener("click", () => { closePopovers(); openWaModal(); });
   el.plusNewChatBtn.addEventListener("click", async () => { closePopovers(); await startFreshChat(); });
 
   el.pluginsBtn.addEventListener("click", () => { closePopovers(); openPluginsModal("installed"); });
+  el.waSettingsBtn.addEventListener("click", () => { closePopovers(); openWaModal(); });
+  el.waCloseBtn.addEventListener("click", closeWaModal);
+  el.waModal.addEventListener("click", (e) => { if (e.target === el.waModal) closeWaModal(); });
+  el.waTabGroupsBtn.addEventListener("click", () => setWaTab("groups"));
+  el.waTabFeedBtn.addEventListener("click", () => { setWaTab("feed"); loadWaFeed(waState.filterCat); });
+  el.waRefreshGroupsBtn.addEventListener("click", refreshWaGroups);
+  el.waSaveAuthBtn.addEventListener("click", saveAndSyncWaGroups);
+  el.waResyncBtn.addEventListener("click", resyncWaGroups);
+  el.waDisconnectBtn.addEventListener("click", disconnectWa);
+  el.waReconnectBtn.addEventListener("click", reconnectWa);
+  el.waFilterRow.querySelectorAll("[data-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      waState.filterCat = btn.dataset.cat || "";
+      el.waFilterRow.querySelectorAll("[data-cat]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      loadWaFeed(waState.filterCat);
+    });
+  });
   el.pluginsChipBtn.addEventListener("click", () => { closePopovers(); openPluginsModal("installed"); });
   el.pluginsCloseBtn.addEventListener("click", closePluginsModal);
   el.pluginsModal.addEventListener("click", (e) => { if (e.target === el.pluginsModal) closePluginsModal(); });
@@ -1953,6 +2034,328 @@
     } catch (err) {
       setPluginFeedback("Could not read JSON file: " + err.message, "error");
     }
+  }
+
+  // ------------------------------------------------------------ WhatsApp integration settings
+  const waState = { groups: [], filterCat: "", ready: false, pollTimer: null, syncing: false };
+
+  function setWaFeedback(msg, kind) {
+    if (!el.waFeedback) return;
+    el.waFeedback.textContent = msg || "";
+    el.waFeedback.className = "modal-feedback" + (kind ? " " + kind : "");
+  }
+
+  function setWaTab(tab) {
+    const isGroups = tab === "groups";
+    el.waTabGroupsBtn.classList.toggle("is-active", isGroups);
+    el.waTabFeedBtn.classList.toggle("is-active", !isGroups);
+    el.waGroupsPanel.hidden = !isGroups;
+    el.waFeedPanel.hidden = isGroups;
+  }
+
+  function stopWaPoll() {
+    if (waState.pollTimer) {
+      clearInterval(waState.pollTimer);
+      waState.pollTimer = null;
+    }
+  }
+
+  function ensureWaPoll() {
+    if (waState.ready || el.waModal.hidden) {
+      stopWaPoll();
+      return;
+    }
+    if (!waState.pollTimer) {
+      waState.pollTimer = setInterval(() => {
+        if (!el.waModal.hidden && !waState.ready) refreshWaStatus();
+        else stopWaPoll();
+      }, 3000);
+    }
+  }
+
+  function renderWaStatusBar(data) {
+    const br = data.bridge;
+    const sum = data.summary || {};
+    const wasReady = waState.ready;
+    const ready = !!(br && br.ready);
+    waState.ready = ready;
+
+    const statusText = br
+      ? (ready ? `READY${br.phone ? " · +" + br.phone : ""}` : String(br.status || "OFFLINE").toUpperCase())
+      : "SERVICE OFFLINE";
+    el.waConnBadge.textContent = statusText;
+    el.waConnBadge.classList.toggle("is-ready", ready);
+
+    // Disable group fetching & resync until client status is READY
+    if (!waState.syncing) {
+      el.waRefreshGroupsBtn.disabled = !ready;
+      el.waResyncBtn.disabled = !ready;
+      el.waSaveAuthBtn.disabled = !ready;
+    }
+
+    el.waDisconnectBtn.hidden = !br || br.status === "disconnected" || br.status === "auth_failure";
+    const showConnect = !br || br.status === "disconnected" || br.status === "auth_failure";
+    el.waReconnectBtn.hidden = !showConnect;
+    el.waReconnectBtn.textContent = (!br || br.status === "disconnected") ? "Connect WhatsApp" : "Reconnect";
+
+    const showQr = !!(br && br.status === "qr" && br.qrDataUrl);
+    if (el.waQrBox && el.waQrImg) {
+      el.waQrBox.hidden = !showQr;
+      if (showQr) el.waQrImg.src = br.qrDataUrl;
+    }
+    if (showQr) {
+      setWaFeedback("Scan the QR code above with WhatsApp to link your account.", "");
+    } else if (!br) {
+      setWaFeedback("WhatsApp service is offline. Start whatsapp-service (npm start) then click Connect WhatsApp.", "error");
+    } else if (!ready && br.lastError) {
+      setWaFeedback(br.lastError, "error");
+    } else if (!ready && (br.status === "initializing" || br.status === "loading" || br.status === "authenticated")) {
+      setWaFeedback("Connecting to WhatsApp Web using your saved session...", "");
+    }
+
+    const lastSync = sum.last_sync_at || (br && br.lastSyncAt ? br.lastSyncAt.replace("T", " ").slice(0, 19) : "Never");
+    const msgCount = sum.message_count || 0;
+    const mediaCount = sum.media_count || 0;
+    el.waMetaText.textContent = `Last sync: ${lastSync} · ${msgCount} messages · ${mediaCount} files`;
+
+    if (ready) {
+      stopWaPoll();
+      if (!wasReady && !el.waModal.hidden) {
+        refreshWaGroups();
+      }
+    } else if (!el.waModal.hidden) {
+      ensureWaPoll();
+    }
+  }
+
+  function renderWaGroupsList(groups) {
+    waState.groups = groups || [];
+    el.waGroupsList.innerHTML = "";
+    el.waGroupsEmpty.hidden = waState.groups.length > 0;
+    waState.groups.forEach((g) => {
+      const row = document.createElement("label");
+      row.className = "wa-group-row";
+
+      const left = document.createElement("div");
+      left.className = "wa-group-left";
+
+      const chk = document.createElement("input");
+      chk.type = "checkbox";
+      chk.checked = !!g.authorized;
+      chk.dataset.groupId = g.group_id;
+
+      const info = document.createElement("div");
+      const name = document.createElement("div");
+      name.className = "wa-group-name";
+      name.textContent = g.name || g.group_id;
+      const sub = document.createElement("div");
+      sub.className = "wa-group-sub";
+      const parts = [
+        `${g.participant_count || 0} members`,
+        `${g.message_count || 0} msgs`,
+        `${g.media_count || 0} files`
+      ];
+      if (g.last_sync_at) parts.push(`synced ${g.last_sync_at}`);
+      if (g.unavailable_count) parts.push(`${g.unavailable_count} unavailable`);
+      sub.textContent = parts.join(" · ");
+
+      info.append(name, sub);
+      left.append(chk, info);
+
+      const badge = document.createElement("span");
+      badge.className = "plugin-scope-badge";
+      badge.textContent = g.authorized ? "Authorized" : "Excluded";
+
+      chk.addEventListener("change", () => {
+        badge.textContent = chk.checked ? "Authorized" : "Excluded";
+      });
+
+      row.append(left, badge);
+      el.waGroupsList.appendChild(row);
+    });
+  }
+
+  async function refreshWaStatus() {
+    try {
+      const resp = await api("/api/whatsapp/status");
+      if (!resp.ok) return;
+      const data = await resp.json();
+      renderWaStatusBar(data);
+      if (data.groups && data.groups.length) renderWaGroupsList(data.groups);
+    } catch (e) { /* ignore */ }
+  }
+
+  async function refreshWaGroups() {
+    if (!waState.ready) return;
+    el.waRefreshGroupsBtn.disabled = true;
+    setWaFeedback("Loading WhatsApp groups (personal chats excluded)...");
+    try {
+      const resp = await api("/api/whatsapp/groups");
+      const data = await resp.json();
+      renderWaGroupsList(data.groups || []);
+      if (data.service_error) {
+        setWaFeedback(data.service_error, "error");
+      } else {
+        setWaFeedback(`Loaded ${(data.groups || []).length} WhatsApp groups.`, "ok");
+      }
+      await refreshWaStatus();
+    } catch (e) {
+      setWaFeedback(t("serverError"), "error");
+    } finally {
+      el.waRefreshGroupsBtn.disabled = !waState.ready;
+    }
+  }
+
+  async function saveAndSyncWaGroups() {
+    const selected = [];
+    el.waGroupsList.querySelectorAll("input[type='checkbox']").forEach((chk) => {
+      if (chk.checked) {
+        const g = waState.groups.find((item) => item.group_id === chk.dataset.groupId);
+        selected.push({ id: chk.dataset.groupId, name: g ? g.name : chk.dataset.groupId, participantCount: g ? g.participant_count : 0 });
+      }
+    });
+
+    el.waSaveAuthBtn.disabled = true;
+    setWaFeedback("Saving group permissions...");
+    try {
+      const authResp = await api("/api/whatsapp/authorize", { method: "POST", body: { groups: selected } });
+      const authData = await authResp.json();
+      if (!authResp.ok) {
+        setWaFeedback(authData.error || "Could not authorize groups.", "error");
+        return;
+      }
+      if (!selected.length) {
+        await refreshWaStatus();
+        setWaFeedback("Updated group permissions (all groups excluded).", "ok");
+        return;
+      }
+      await resyncWaGroups();
+    } catch (e) {
+      setWaFeedback(t("serverError"), "error");
+    } finally {
+      el.waSaveAuthBtn.disabled = false;
+    }
+  }
+
+  async function resyncWaGroups() {
+    if (!waState.ready) return;
+    waState.syncing = true;
+    el.waResyncBtn.disabled = true;
+    el.waRefreshGroupsBtn.disabled = true;
+    el.waSaveAuthBtn.disabled = true;
+    setWaFeedback("Syncing historical messages, PDFs & images from authorized college groups...");
+    try {
+      const resp = await api("/api/whatsapp/sync", { method: "POST", body: { limit: 35 } });
+      const data = await resp.json();
+      if (!resp.ok) {
+        setWaFeedback(data.error || "Sync failed.", "error");
+        return;
+      }
+      renderWaGroupsList(data.groups || []);
+      await refreshWaStatus();
+      let msg = `Synced ${data.inserted_messages || 0} new message(s) and ${data.inserted_media || 0} new file(s).`;
+      if (Array.isArray(data.unavailable) && data.unavailable.length) {
+        const details = data.unavailable.map((u) => `${u.group} (${u.count}: ${u.notes})`).join("; ");
+        msg += ` Unavailable items: ${details}`;
+      }
+      setWaFeedback(msg, "ok");
+    } catch (e) {
+      setWaFeedback(t("serverError"), "error");
+    } finally {
+      waState.syncing = false;
+      el.waResyncBtn.disabled = !waState.ready;
+      el.waRefreshGroupsBtn.disabled = !waState.ready;
+      el.waSaveAuthBtn.disabled = !waState.ready;
+    }
+  }
+
+  async function disconnectWa() {
+    el.waDisconnectBtn.disabled = true;
+    try {
+      const resp = await api("/api/whatsapp/disconnect", { method: "POST" });
+      const data = await resp.json();
+      if (!resp.ok) setWaFeedback(data.error || "Disconnect failed.", "error");
+      else setWaFeedback("Disconnected WhatsApp client (saved LocalAuth session preserved).", "ok");
+      await refreshWaStatus();
+    } catch (e) {
+      setWaFeedback(t("serverError"), "error");
+    } finally {
+      el.waDisconnectBtn.disabled = false;
+    }
+  }
+
+  async function reconnectWa() {
+    el.waReconnectBtn.disabled = true;
+    try {
+      const resp = await api("/api/whatsapp/reconnect", { method: "POST" });
+      const data = await resp.json();
+      if (!resp.ok) setWaFeedback(data.error || "Reconnect failed.", "error");
+      else setWaFeedback("Connecting WhatsApp Web client...", "");
+      ensureWaPoll();
+      setTimeout(refreshWaStatus, 1500);
+    } catch (e) {
+      setWaFeedback(t("serverError"), "error");
+    } finally {
+      el.waReconnectBtn.disabled = false;
+    }
+  }
+
+  async function loadWaFeed(cat) {
+    el.waFeedMediaList.innerHTML = "";
+    el.waFeedMsgsList.innerHTML = "";
+    try {
+      const q = cat ? `?category=${encodeURIComponent(cat)}` : "";
+      const resp = await api("/api/whatsapp/feed" + q);
+      const data = await resp.json();
+      const media = data.media || [];
+      if (media.length && (!cat || cat === "study_material")) {
+        el.waFeedMediaList.appendChild(createResourceCards(media));
+      }
+      const msgs = data.messages || [];
+      if (!msgs.length && !media.length) {
+        const empty = document.createElement("div");
+        empty.className = "plugin-empty";
+        empty.textContent = "No synced messages in this category yet. Authorize college groups and click Resync.";
+        el.waFeedMsgsList.appendChild(empty);
+        return;
+      }
+      msgs.forEach((m) => {
+        const card = document.createElement("div");
+        card.className = "wa-feed-card";
+        const head = document.createElement("div");
+        head.className = "wa-feed-head";
+        const leftSpan = document.createElement("span");
+        const strongGroup = document.createElement("strong");
+        strongGroup.textContent = m.group_name || "Group";
+        leftSpan.append(strongGroup, document.createTextNode(m.sender_name ? ` · ${m.sender_name}` : ""));
+        const rightSpan = document.createElement("span");
+        rightSpan.textContent = `${m.category || "general"} · ${m.sent_at || ""}`;
+        head.append(leftSpan, rightSpan);
+        const body = document.createElement("p");
+        body.className = "wa-feed-body";
+        body.textContent = m.body || "";
+        card.append(head, body);
+        el.waFeedMsgsList.appendChild(card);
+      });
+    } catch (e) {
+      setWaFeedback(t("serverError"), "error");
+    }
+  }
+
+  async function openWaModal() {
+    el.waModal.hidden = false;
+    setWaTab("groups");
+    setWaFeedback("");
+    waState.ready = false;
+    await refreshWaStatus();
+    if (waState.ready) {
+      await refreshWaGroups();
+    }
+  }
+
+  function closeWaModal() {
+    stopWaPoll();
+    if (el.waModal) el.waModal.hidden = true;
   }
 
   // ------------------------------------------------------------ start

@@ -26,11 +26,13 @@ from chatbot import llm
 from chatbot import plugins as plugin_mgr
 from chatbot import research
 from chatbot import translator
+from chatbot import wa_rag
 from chatbot import whatsapp
 from chatbot.nlp import FAQEngine
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024  # 25 MB max request size
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 db.init_db()
 engine = FAQEngine()
 
@@ -126,13 +128,198 @@ def get_config():
 
 @app.route("/api/whatsapp/status", methods=["GET"])
 def whatsapp_status():
+    if not client_id():
+        return error("Missing client id", 401)
     bridge = whatsapp.get_bridge_status()
+    summary = db.get_wa_sync_summary()
+    groups = db.list_wa_groups()
     return jsonify(
         {
             "cloud_configured": whatsapp.is_configured(),
             "bridge": bridge,
             "ready": whatsapp.is_configured() or bool(bridge and bridge.get("ready")),
+            "summary": summary,
+            "groups": groups,
         }
+    )
+
+
+@app.route("/api/whatsapp/groups", methods=["GET"])
+def whatsapp_list_groups():
+    if not client_id():
+        return error("Missing client id", 401)
+    data, err = whatsapp.fetch_service_groups()
+    if err:
+        return jsonify({"groups": db.list_wa_groups(), "service_error": err}), 200
+    for g in data.get("groups") or []:
+        db.upsert_wa_group(g["id"], g.get("name") or g["id"], g.get("participantCount", 0))
+    return jsonify({"groups": db.list_wa_groups(), "service_error": None})
+
+
+@app.route("/api/whatsapp/authorize", methods=["POST"])
+def whatsapp_authorize_groups():
+    if not client_id():
+        return error("Missing client id", 401)
+    payload = request.get_json(silent=True) or {}
+    raw_groups = payload.get("groups") or []
+    groups = [
+        g for g in raw_groups
+        if isinstance(g, dict) and str(g.get("id") or "").endswith("@g.us")
+    ]
+    group_ids = [g["id"] for g in groups]
+    if not group_ids and isinstance(payload.get("group_ids"), list):
+        group_ids = [gid for gid in payload["group_ids"] if isinstance(gid, str) and gid.endswith("@g.us")]
+        groups = [{"id": gid, "name": gid} for gid in group_ids]
+
+    db.set_authorized_wa_groups(groups)
+    _, err = whatsapp.authorize_service_groups(group_ids)
+    return jsonify({"ok": True, "authorized_group_ids": group_ids, "service_warning": err})
+
+
+@app.route("/api/whatsapp/sync", methods=["POST"])
+@app.route("/api/whatsapp/resync", methods=["POST"])
+def whatsapp_sync_groups():
+    cid = client_id()
+    if not cid:
+        return error("Missing client id", 401)
+    allowed, retry_after = research.check_rate_limit(cid, "wa_sync", max_calls=10, window_sec=60)
+    if not allowed:
+        return error(f"Sync rate limit reached. Try again in {retry_after}s.", 429)
+
+    payload = request.get_json(silent=True) or {}
+    limit = min(max(int(payload.get("limit") or 35), 1), 150)
+    auth_groups = db.list_wa_groups(authorized_only=True)
+    group_ids = [g["group_id"] for g in auth_groups]
+    if not group_ids:
+        return error("Select and authorize at least one college WhatsApp group first.", 400)
+
+    whatsapp.authorize_service_groups(group_ids)
+
+    total_msgs = 0
+    total_media = 0
+    unavailable_reports = []
+    synced_any = False
+    last_err = None
+
+    for g in auth_groups:
+        gid = g["group_id"]
+        data, err = whatsapp.sync_service_groups([gid], limit=limit)
+        if err:
+            last_err = err
+            db.mark_wa_group_synced(gid, unavailable_count=1, unavailable_notes=err)
+            unavailable_reports.append({"group": g.get("name") or gid, "count": 1, "notes": err})
+            continue
+        synced_any = True
+        for grp in data.get("groups") or []:
+            res = wa_rag.ingest_wa_batch(
+                group_id=grp["groupId"],
+                group_name=grp.get("groupName") or g.get("name") or grp["groupId"],
+                messages=grp.get("messages") or [],
+                unavailable_count=grp.get("unavailableCount", 0),
+                unavailable_notes=grp.get("unavailableNotes") or "",
+            )
+            total_msgs += res.get("inserted_messages", 0)
+            total_media += res.get("inserted_media", 0)
+            if grp.get("unavailableCount"):
+                unavailable_reports.append(
+                    {
+                        "group": grp.get("groupName") or grp["groupId"],
+                        "count": grp.get("unavailableCount", 0),
+                        "notes": grp.get("unavailableNotes") or "Some older messages/media were unavailable.",
+                    }
+                )
+
+    if not synced_any and last_err:
+        return error(last_err, 502)
+
+    return jsonify(
+        {
+            "ok": True,
+            "inserted_messages": total_msgs,
+            "inserted_media": total_media,
+            "unavailable": unavailable_reports,
+            "summary": db.get_wa_sync_summary(),
+            "groups": db.list_wa_groups(),
+        }
+    )
+
+
+@app.route("/api/whatsapp/disconnect", methods=["POST"])
+def whatsapp_disconnect():
+    if not client_id():
+        return error("Missing client id", 401)
+    data, err = whatsapp.disconnect_service()
+    if err:
+        return error(err, 502)
+    return jsonify(data)
+
+
+@app.route("/api/whatsapp/reconnect", methods=["POST"])
+def whatsapp_reconnect():
+    if not client_id():
+        return error("Missing client id", 401)
+    data, err = whatsapp.reconnect_service()
+    if err:
+        return error(err, 502)
+    return jsonify(data)
+
+
+@app.route("/api/whatsapp/ingest", methods=["POST"])
+def whatsapp_ingest_realtime():
+    token = request.headers.get("X-WA-Service-Token") or ""
+    if not whatsapp.verify_service_token(token):
+        return error("Unauthorized WhatsApp ingest request", 401)
+    payload = request.get_json(silent=True) or {}
+    group_id = (payload.get("groupId") or "").strip()
+    if not db.is_wa_group_authorized(group_id):
+        return error("Group is not authorized", 403)
+    res = wa_rag.ingest_wa_batch(
+        group_id=group_id,
+        group_name=(payload.get("groupName") or group_id).strip(),
+        messages=payload.get("messages") or [],
+        unavailable_count=payload.get("unavailableCount", 0),
+        unavailable_notes=payload.get("unavailableNotes") or "",
+    )
+    return jsonify(res)
+
+
+@app.route("/api/whatsapp/feed", methods=["GET"])
+def whatsapp_feed():
+    if not client_id():
+        return error("Missing client id", 401)
+    category = (request.args.get("category") or "").strip() or None
+    msgs = db.get_authorized_wa_messages(limit=40, category=category)
+    media = db.get_authorized_wa_media(limit=40)
+    media_clean = [
+        {
+            "id": m["id"],
+            "title": m["filename"],
+            "source": f"WhatsApp · {m['group_name']}",
+            "kind": "wa_pdf" if m["kind"] == "pdf" else ("wa_image" if m["kind"] == "image" else "wa_doc"),
+            "size_label": wa_rag._format_size(m["size_bytes"]),
+            "sent_at": m["sent_at"],
+            "sender_name": m["sender_name"],
+            "group_name": m["group_name"],
+            "url": f"/api/whatsapp/media/{m['id']}?view=1",
+        }
+        for m in media
+    ]
+    return jsonify({"messages": msgs, "media": media_clean, "summary": db.get_wa_sync_summary()})
+
+
+@app.route("/api/whatsapp/media/<media_id>", methods=["GET"])
+def serve_wa_media(media_id):
+    if not client_id():
+        return error("Missing client id", 401)
+    item = db.get_wa_media_by_id(media_id)
+    if not item or not item.get("file_path") or not os.path.isfile(item["file_path"]):
+        return error("Authorized WhatsApp document not found", 404)
+    as_att = request.args.get("download") == "1"
+    return send_file(
+        item["file_path"],
+        mimetype=item.get("mimetype") or "application/octet-stream",
+        as_attachment=as_att,
+        download_name=item.get("filename") or "whatsapp_file",
     )
 
 
@@ -198,14 +385,33 @@ def summarize_resource_pdf():
     if not allowed:
         return error(f"Too many PDF summary requests. Try again in {retry_after}s.", 429)
 
-    extracted_text, res, err = research.extract_pdf_text(resource_id)
-    if err:
-        return error(f"Could not extract PDF text: {err}", 422)
+    extracted_text = None
+    res = None
+    err = None
+    source_url = ""
+
+    wa_item = db.get_wa_media_by_id(resource_id)
+    if wa_item and wa_item.get("kind") == "pdf":
+        extracted_text = wa_item.get("text_excerpt") or ""
+        if not extracted_text and wa_item.get("file_path") and os.path.isfile(wa_item["file_path"]):
+            with open(wa_item["file_path"], "rb") as f:
+                extracted_text = wa_rag._extract_pdf_bytes_text(f.read())
+            if extracted_text:
+                db.update_wa_media_excerpt(resource_id, extracted_text)
+        if not extracted_text:
+            return error("Could not extract readable text from this WhatsApp PDF.", 422)
+        res = {"title": wa_item["filename"], "url": f"WhatsApp Group: {wa_item['group_name']} ({wa_item['sent_at']})"}
+        source_url = res["url"]
+    else:
+        extracted_text, res, err = research.extract_pdf_text(resource_id)
+        if err:
+            return error(f"Could not extract PDF text: {err}", 422)
+        source_url = res["url"]
 
     lang_name = translator.LANGUAGES[lang][0]
     summary, llm_err = llm.summarize_pdf_content(
         title=res["title"],
-        source_url=res["url"],
+        source_url=source_url,
         extracted_text=extracted_text,
         lang_name=lang_name,
         question=question or None,
@@ -227,7 +433,7 @@ def summarize_resource_pdf():
             "reply": summary,
             "resource_id": resource_id,
             "title": res["title"],
-            "source_url": res["url"],
+            "source_url": source_url,
         }
     )
 
@@ -697,13 +903,36 @@ def chat():
         cached_pdf = db.get_resource_by_id(merged_acad["active_pdf_id"])
         if cached_pdf and cached_pdf.get("text_excerpt"):
             active_pdf = cached_pdf
+        else:
+            wa_cached = db.get_wa_media_by_id(merged_acad["active_pdf_id"])
+            if wa_cached and wa_cached.get("text_excerpt"):
+                active_pdf = {
+                    "title": wa_cached["filename"],
+                    "url": f"WhatsApp · {wa_cached['group_name']} ({wa_cached['sent_at']})",
+                    "text_excerpt": wa_cached["text_excerpt"],
+                }
+
+    wa_ctx = None
+    if mode == "college" or any(
+        k in effective_text.lower()
+        for k in ("whatsapp", "group", "exam", "ia", "assignment", "circular", "notice", "timetable", "announcement", "pdf")
+    ):
+        candidate_wa = wa_rag.retrieve_wa_context(effective_text, merged_acad)
+        if candidate_wa.get("messages") or candidate_wa.get("media_cards"):
+            wa_ctx = candidate_wa
+            # Prioritize/include authorized college group PDFs/docs in card attachments
+            existing_ids = {r.get("id") for r in message_resources if r.get("id")}
+            for mc in candidate_wa.get("media_cards") or []:
+                if mc["id"] not in existing_ids:
+                    message_resources.append(mc)
 
     search_ctx = None
-    if academic_label or search_results or active_pdf:
+    if academic_label or search_results or active_pdf or wa_ctx:
         search_ctx = {
             "academic_label": academic_label,
             "results": search_results,
             "active_pdf": active_pdf,
+            "wa_context": wa_ctx,
         }
 
     reply = None
@@ -764,7 +993,10 @@ def chat():
                 return error(f"Gemini error: {err}", 502)
 
         if not reply:
-            if search_results:
+            if wa_ctx and (wa_ctx.get("messages") or wa_ctx.get("media_cards")):
+                reply = _offline_wa_rag_reply(wa_ctx, academic_label)
+                source = "whatsapp_rag"
+            elif search_results:
                 reply = _offline_search_reply(search_results, academic_label)
                 source = "search"
             elif plugin_ctx["webhook_outputs"]:
@@ -802,6 +1034,23 @@ def chat():
             "academic_label": academic_label,
         }
     )
+
+
+def _offline_wa_rag_reply(wa_ctx, academic_label):
+    lines = []
+    if academic_label:
+        lines.append(f"**Academic Context:** {academic_label}")
+    msgs = wa_ctx.get("messages") or []
+    if msgs:
+        lines.append("**Updates from Authorized WhatsApp College Groups:**")
+        for m in msgs:
+            lines.append(
+                f"- **{m.get('group_name')}** ({m.get('sent_at')}, {m.get('sender_name')}): {m.get('body')}"
+            )
+    cards = wa_ctx.get("media_cards") or []
+    if cards:
+        lines.append(f"Attached {len(cards)} shared document(s)/image(s) from your authorized college groups below.")
+    return "\n\n".join(lines)
 
 
 def _offline_search_reply(search_results, academic_label):

@@ -15,7 +15,7 @@ GRAPH_API_VERSION = "v20.0"
 
 
 def get_bridge_url():
-    explicit = (os.getenv("WHATSAPP_BRIDGE_URL") or "").strip().rstrip("/")
+    explicit = (os.getenv("WA_SERVICE_URL") or os.getenv("WHATSAPP_BRIDGE_URL") or "").strip().rstrip("/")
     if explicit:
         return explicit
     # Auto-detect local bridge when running on local machine (not serverless/cloud)
@@ -24,18 +24,71 @@ def get_bridge_url():
     return "http://127.0.0.1:3001"
 
 
-def get_bridge_status():
-    """Query the local WhatsApp Web.js bridge if reachable."""
+def _service_secret():
+    return (os.getenv("WA_SERVICE_SECRET") or "").strip()
+
+
+def verify_service_token(token):
+    secret = _service_secret()
+    if not secret or not token:
+        return False
+    return hmac.compare_digest(token.strip(), secret)
+
+
+def _service_headers():
+    secret = _service_secret()
+    return {"X-WA-Service-Token": secret} if secret else {}
+
+
+def _service_request(method, path, payload=None, timeout=4):
     bridge = get_bridge_url()
     if not bridge:
-        return None
+        return None, "Local WhatsApp service URL is not configured."
     try:
-        resp = requests.get(f"{bridge}/status", timeout=1.5)
-        if resp.ok:
-            return resp.json()
-    except Exception:
-        pass
-    return None
+        resp = requests.request(
+            method,
+            f"{bridge}{path}",
+            headers=_service_headers(),
+            json=payload,
+            timeout=timeout,
+        )
+        data = resp.json() if resp.content else {}
+        if not resp.ok:
+            return None, data.get("error") or f"WhatsApp service HTTP {resp.status_code}"
+        return data, None
+    except Exception as exc:
+        return None, f"WhatsApp service unreachable: {exc}"
+
+
+def get_bridge_status():
+    """Query the local WhatsApp Web.js service if reachable."""
+    data, _ = _service_request("GET", "/status", timeout=2)
+    return data
+
+
+def fetch_service_groups():
+    return _service_request("GET", "/groups", timeout=10)
+
+
+def authorize_service_groups(group_ids):
+    return _service_request("POST", "/groups/authorize", payload={"groupIds": list(group_ids or [])}, timeout=5)
+
+
+def sync_service_groups(group_ids, limit=60):
+    return _service_request(
+        "POST",
+        "/groups/sync",
+        payload={"groupIds": list(group_ids or []), "limit": int(limit)},
+        timeout=45,
+    )
+
+
+def disconnect_service():
+    return _service_request("POST", "/disconnect", timeout=6)
+
+
+def reconnect_service():
+    return _service_request("POST", "/reconnect", timeout=6)
 
 
 def is_configured():

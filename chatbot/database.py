@@ -80,6 +80,45 @@ CREATE TABLE IF NOT EXISTS search_cache (
     payload_json TEXT NOT NULL,
     created_at   TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS wa_groups (
+    group_id          TEXT PRIMARY KEY,
+    name              TEXT NOT NULL,
+    participant_count INTEGER NOT NULL DEFAULT 0,
+    authorized        INTEGER NOT NULL DEFAULT 0,
+    last_sync_at      TEXT NOT NULL DEFAULT '',
+    unavailable_count INTEGER NOT NULL DEFAULT 0,
+    unavailable_notes TEXT NOT NULL DEFAULT '',
+    updated_at        TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS wa_messages (
+    wa_msg_id     TEXT PRIMARY KEY,
+    group_id      TEXT NOT NULL,
+    group_name    TEXT NOT NULL DEFAULT '',
+    sender_name   TEXT NOT NULL DEFAULT '',
+    body          TEXT NOT NULL DEFAULT '',
+    category      TEXT NOT NULL DEFAULT 'general',
+    academic_json TEXT NOT NULL DEFAULT '{}',
+    sent_at       TEXT NOT NULL,
+    created_at    TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_wa_msg_group ON wa_messages(group_id);
+CREATE INDEX IF NOT EXISTS idx_wa_msg_cat ON wa_messages(category);
+CREATE TABLE IF NOT EXISTS wa_media (
+    id           TEXT PRIMARY KEY,
+    wa_msg_id    TEXT NOT NULL UNIQUE,
+    group_id     TEXT NOT NULL,
+    group_name   TEXT NOT NULL DEFAULT '',
+    sender_name  TEXT NOT NULL DEFAULT '',
+    filename     TEXT NOT NULL,
+    mimetype     TEXT NOT NULL DEFAULT 'application/octet-stream',
+    kind         TEXT NOT NULL DEFAULT 'document',
+    size_bytes   INTEGER NOT NULL DEFAULT 0,
+    file_path    TEXT NOT NULL DEFAULT '',
+    text_excerpt TEXT NOT NULL DEFAULT '',
+    sent_at      TEXT NOT NULL,
+    created_at   TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_wa_media_group ON wa_media(group_id);
 """
 
 
@@ -362,3 +401,217 @@ def set_cached_search(cache_key, payload):
                created_at = excluded.created_at""",
         (cache_key, json.dumps(payload, ensure_ascii=False), _now()),
     )
+
+
+def upsert_wa_group(group_id, name, participant_count=0, authorized=None):
+    existing = _run("SELECT authorized FROM wa_groups WHERE group_id = ?", (group_id,), fetch="one")
+    auth_val = (
+        (1 if authorized else 0)
+        if authorized is not None
+        else (int(existing["authorized"]) if existing else 0)
+    )
+    _run(
+        """INSERT INTO wa_groups (group_id, name, participant_count, authorized, updated_at)
+           VALUES (?, ?, ?, ?, ?)
+           ON CONFLICT(group_id) DO UPDATE SET
+               name = excluded.name,
+               participant_count = excluded.participant_count,
+               authorized = CASE WHEN ? IS NOT NULL THEN excluded.authorized ELSE wa_groups.authorized END,
+               updated_at = excluded.updated_at""",
+        (group_id, name, int(participant_count or 0), auth_val, _now(), 1 if authorized is not None else None),
+    )
+
+
+def set_authorized_wa_groups(group_entries):
+    """Authorize only selected group_ids (unauthorizing deselected ones)."""
+    selected = {g["id"]: g for g in (group_entries or []) if g.get("id") and str(g["id"]).endswith("@g.us")}
+    existing = list_wa_groups()
+    for row in existing:
+        if row["group_id"] not in selected and row["authorized"]:
+            _run("UPDATE wa_groups SET authorized = 0, updated_at = ? WHERE group_id = ?", (_now(), row["group_id"]))
+    for gid, info in selected.items():
+        upsert_wa_group(gid, info.get("name") or gid, info.get("participantCount", 0), authorized=True)
+
+
+def list_wa_groups(authorized_only=False):
+    sql = """SELECT g.*,
+                    (SELECT COUNT(*) FROM wa_messages m WHERE m.group_id = g.group_id) AS message_count,
+                    (SELECT COUNT(*) FROM wa_media f WHERE f.group_id = g.group_id) AS media_count
+             FROM wa_groups g """
+    if authorized_only:
+        sql += "WHERE g.authorized = 1 "
+    sql += "ORDER BY g.authorized DESC, g.name ASC"
+    return _run(sql, fetch="all")
+
+
+def is_wa_group_authorized(group_id):
+    if not group_id or not str(group_id).endswith("@g.us"):
+        return False
+    row = _run("SELECT authorized FROM wa_groups WHERE group_id = ?", (group_id,), fetch="one")
+    return bool(row and row.get("authorized"))
+
+
+def mark_wa_group_synced(group_id, unavailable_count=0, unavailable_notes=""):
+    _run(
+        """UPDATE wa_groups
+           SET last_sync_at = ?, unavailable_count = ?, unavailable_notes = ?, updated_at = ?
+           WHERE group_id = ?""",
+        (_now(), int(unavailable_count or 0), unavailable_notes[:1000], _now(), group_id),
+    )
+
+
+def insert_wa_message_dedup(wa_msg_id, group_id, group_name, sender_name, body, category, academic_meta, sent_at):
+    """Insert message once; returns True if inserted, False if duplicate."""
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            """INSERT OR IGNORE INTO wa_messages
+               (wa_msg_id, group_id, group_name, sender_name, body, category, academic_json, sent_at, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                wa_msg_id,
+                group_id,
+                group_name,
+                sender_name,
+                body,
+                category,
+                json.dumps(academic_meta or {}, ensure_ascii=False),
+                sent_at,
+                _now(),
+            ),
+        )
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def insert_wa_media_dedup(
+    wa_msg_id, group_id, group_name, sender_name, filename, mimetype, kind, size_bytes, file_path, text_excerpt, sent_at
+):
+    mid = hashlib.sha256(wa_msg_id.encode("utf-8")).hexdigest()[:20]
+    conn = _connect()
+    try:
+        cur = conn.execute(
+            """INSERT OR IGNORE INTO wa_media
+               (id, wa_msg_id, group_id, group_name, sender_name, filename, mimetype, kind, size_bytes, file_path, text_excerpt, sent_at, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                mid,
+                wa_msg_id,
+                group_id,
+                group_name,
+                sender_name,
+                filename,
+                mimetype,
+                kind,
+                int(size_bytes or 0),
+                file_path,
+                text_excerpt or "",
+                sent_at,
+                _now(),
+            ),
+        )
+        conn.commit()
+        return mid, cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def get_authorized_wa_messages(limit=250, category=None):
+    sql = """SELECT m.*
+             FROM wa_messages m
+             JOIN wa_groups g ON g.group_id = m.group_id
+             WHERE g.authorized = 1 """
+    params = []
+    if category:
+        sql += "AND m.category = ? "
+        params.append(category)
+    sql += "ORDER BY m.sent_at DESC, m.rowid DESC LIMIT ?"
+    params.append(int(limit))
+    rows = _run(sql, tuple(params), fetch="all")
+    for r in rows:
+        try:
+            r["academic"] = json.loads(r.get("academic_json") or "{}")
+        except ValueError:
+            r["academic"] = {}
+    return rows
+
+
+def get_authorized_wa_media(limit=80, kind=None):
+    sql = """SELECT f.*
+             FROM wa_media f
+             JOIN wa_groups g ON g.group_id = f.group_id
+             WHERE g.authorized = 1 """
+    params = []
+    if kind:
+        sql += "AND f.kind = ? "
+        params.append(kind)
+    sql += "ORDER BY f.sent_at DESC, f.rowid DESC LIMIT ?"
+    params.append(int(limit))
+    return _run(sql, tuple(params), fetch="all")
+
+
+def get_wa_media_by_id(media_id):
+    return _run(
+        """SELECT f.*
+           FROM wa_media f
+           JOIN wa_groups g ON g.group_id = f.group_id
+           WHERE f.id = ? AND g.authorized = 1""",
+        (media_id,),
+        fetch="one",
+    )
+
+
+def update_wa_media_excerpt(media_id, text_excerpt):
+    _run("UPDATE wa_media SET text_excerpt = ? WHERE id = ?", (text_excerpt or "", media_id))
+
+
+def get_wa_sync_summary():
+    groups = list_wa_groups(authorized_only=True)
+    msg_row = _run(
+        """SELECT COUNT(*) AS total,
+                  SUM(CASE WHEN m.category = 'exam_date' THEN 1 ELSE 0 END) AS exam_dates,
+                  SUM(CASE WHEN m.category = 'assignment' THEN 1 ELSE 0 END) AS assignments,
+                  SUM(CASE WHEN m.category = 'announcement' THEN 1 ELSE 0 END) AS announcements,
+                  SUM(CASE WHEN m.category = 'timetable' THEN 1 ELSE 0 END) AS timetables,
+                  SUM(CASE WHEN m.category = 'study_material' THEN 1 ELSE 0 END) AS study_materials,
+                  MAX(m.created_at) AS last_ingested_at
+           FROM wa_messages m
+           JOIN wa_groups g ON g.group_id = m.group_id
+           WHERE g.authorized = 1""",
+        fetch="one",
+    ) or {}
+    media_row = _run(
+        """SELECT COUNT(*) AS total,
+                  SUM(CASE WHEN f.kind = 'pdf' THEN 1 ELSE 0 END) AS pdfs,
+                  SUM(CASE WHEN f.kind = 'image' THEN 1 ELSE 0 END) AS images
+           FROM wa_media f
+           JOIN wa_groups g ON g.group_id = f.group_id
+           WHERE g.authorized = 1""",
+        fetch="one",
+    ) or {}
+    last_sync = max([g.get("last_sync_at") or "" for g in groups], default="")
+    unavailable_total = sum(int(g.get("unavailable_count") or 0) for g in groups)
+    unavailable_notes = [
+        f"{g['name']}: {g['unavailable_notes']}"
+        for g in groups
+        if g.get("unavailable_notes")
+    ]
+    return {
+        "authorized_group_count": len(groups),
+        "last_sync_at": last_sync or msg_row.get("last_ingested_at") or "",
+        "message_count": int(msg_row.get("total") or 0),
+        "media_count": int(media_row.get("total") or 0),
+        "pdf_count": int(media_row.get("pdfs") or 0),
+        "image_count": int(media_row.get("images") or 0),
+        "unavailable_count": unavailable_total,
+        "unavailable_notes": unavailable_notes,
+        "categories": {
+            "exam_date": int(msg_row.get("exam_dates") or 0),
+            "assignment": int(msg_row.get("assignments") or 0),
+            "announcement": int(msg_row.get("announcements") or 0),
+            "timetable": int(msg_row.get("timetables") or 0),
+            "study_material": int(msg_row.get("study_materials") or 0),
+        },
+    }
