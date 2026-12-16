@@ -138,8 +138,10 @@ function saveAuthorizedGroups(groupSet) {
 
 const authorizedGroupIds = loadAuthorizedGroups();
 
+const LAZY_START = process.env.WA_LAZY_START === "1" || process.env.WA_LAZY_START === "true";
+
 const state = {
-  status: "initializing",
+  status: LAZY_START ? "disconnected" : "initializing",
   ready: false,
   phone: null,
   chromePath: CHROME_EXECUTABLE_PATH,
@@ -165,6 +167,11 @@ function createClient() {
         "--disable-setuid-sandbox",
         "--disable-dev-shm-usage",
         "--disable-gpu",
+        "--disable-software-rasterizer",
+        "--disable-extensions",
+        "--disable-background-networking",
+        "--mute-audio",
+        ...(process.platform === "win32" ? [] : ["--no-zygote", "--renderer-process-limit=1"]),
       ],
     },
   });
@@ -572,8 +579,16 @@ app.post("/reconnect", async (req, res) => {
 const server = app.listen(PORT, HOST, () => {
   console.log(`[WhatsApp] Secured API listening on http://${HOST}:${PORT}`);
   console.log(`[WhatsApp] Using LocalAuth session storage at: ${AUTH_DATA_PATH}`);
-  console.log("[WhatsApp] Status: INITIALIZING - Starting single WhatsApp Web client...");
-  startSingleClient();
+  const hasSavedSession = fs.existsSync(path.join(AUTH_DATA_PATH, "session-whatsapp-service"));
+  if (LAZY_START && !hasSavedSession) {
+    console.log("[WhatsApp] Status: DISCONNECTED (lazy mode - click Connect WhatsApp to launch browser).");
+    return;
+  }
+  const delayMs = LAZY_START ? 6000 : 0;
+  setTimeout(() => {
+    console.log("[WhatsApp] Status: INITIALIZING - Starting single WhatsApp Web client...");
+    startSingleClient();
+  }, delayMs);
 });
 
 async function shutdown(signal) {

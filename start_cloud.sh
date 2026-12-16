@@ -6,6 +6,8 @@ export WA_SERVICE_PORT="${WA_SERVICE_PORT:-3001}"
 export WA_SERVICE_HOST="${WA_SERVICE_HOST:-127.0.0.1}"
 export WA_SERVICE_URL="${WA_SERVICE_URL:-http://127.0.0.1:3001}"
 export ORBITAI_FLASK_URL="${ORBITAI_FLASK_URL:-http://127.0.0.1:${PORT}}"
+export WA_LAZY_START="${WA_LAZY_START:-1}"
+export OPENBLAS_NUM_THREADS="${OPENBLAS_NUM_THREADS:-1}"
 
 if [ -z "${WA_SERVICE_SECRET:-}" ]; then
   WA_SERVICE_SECRET="$(python3 -c 'import secrets; print(secrets.token_hex(24))')"
@@ -25,7 +27,7 @@ fi
 mkdir -p "$(dirname "$DB_PATH")" "$WA_AUTH_DIR"
 
 echo "[OrbitAI Cloud] Starting WhatsApp Web.js service on ${WA_SERVICE_HOST}:${WA_SERVICE_PORT}..."
-node /app/whatsapp-service/index.js &
+node --max-old-space-size=128 /app/whatsapp-service/index.js &
 WA_PID=$!
 
 cleanup() {
@@ -49,4 +51,4 @@ for _ in range(16):
 PY
 
 echo "[OrbitAI Cloud] Starting OrbitAI Gunicorn server on 0.0.0.0:${PORT}..."
-exec gunicorn --bind "0.0.0.0:${PORT}" --workers 1 --threads 8 --timeout 120 app:app
+exec gunicorn --bind "0.0.0.0:${PORT}" --workers 1 --threads 8 --timeout 120 --access-logfile - --error-logfile - app:app
